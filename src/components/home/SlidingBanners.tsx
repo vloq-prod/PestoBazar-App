@@ -84,13 +84,15 @@ export default function SlidingBanners({ data, onBannerPress }: Props) {
     }
   };
 
+  const hasMultipleSlides = data.length > 1;
+
   return (
     <Carousel
       width={SCREEN_WIDTH} // ← full width scroll unit
       height={IMAGE_HEIGHT}
       data={data}
-      loop
-      autoPlay
+      loop={hasMultipleSlides}
+      autoPlay={hasMultipleSlides}
       autoPlayInterval={3500}
       scrollAnimationDuration={500}
       onConfigurePanGesture={(gesture) => {

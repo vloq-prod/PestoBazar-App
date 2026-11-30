@@ -754,6 +754,31 @@ const normalizeBanner = (b: any): BannerItem => {
   };
 };
 
+const getBannerKey = (banner: any, fallbackIndex?: number): string => {
+  if (!banner) return fallbackIndex != null ? `idx:${fallbackIndex}` : "";
+  if (banner.id != null) return `id:${banner.id}`;
+  if (banner.banner_id != null) return `bid:${banner.banner_id}`;
+  const img =
+    banner.s3_image_url ||
+    banner.mobile_banner_url ||
+    banner.s3_image_path ||
+    banner.desktop_banner_url ||
+    "";
+  if (img) return `img:${String(img).trim().toLowerCase()}`;
+  return fallbackIndex != null ? `idx:${fallbackIndex}` : "";
+};
+
+const dedupeBanners = <T,>(list: T[]): T[] => {
+  if (!Array.isArray(list) || list.length <= 1) return list || [];
+  const seen = new Set<string>();
+  return list.filter((item, idx) => {
+    const key = getBannerKey(item, idx);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 export default function HomeScreen() {
   const queryClient = useQueryClient();
   const isConnected = useNetworkStatus();
@@ -857,33 +882,37 @@ export default function HomeScreen() {
 
   // 1. Sliding Banners (Home-Sliding), sorted by sequence from /app-api/v1/app-banners
   const slidingBannersFromApp = useMemo(() => {
-    if (rawSliding?.length) return rawSliding.map(normalizeBanner);
-    if (!allAppBanners?.length) return slidingbanners || [];
+    if (rawSliding?.length) return dedupeBanners(rawSliding.map(normalizeBanner));
+    if (!allAppBanners?.length) return dedupeBanners(slidingbanners || []);
     const filtered = allAppBanners
       .filter((b: any) => {
         const type = (b.banner_type || "").trim().toLowerCase();
         return type === "home-sliding" || type === "home_sliding";
       })
       .sort((a: any, b: any) => (a.sequence ?? 0) - (b.sequence ?? 0));
-    return filtered.length > 0 ? filtered.map(normalizeBanner) : (slidingbanners || []);
+    return filtered.length > 0
+      ? dedupeBanners(filtered.map(normalizeBanner))
+      : dedupeBanners(slidingbanners || []);
   }, [rawSliding, allAppBanners, slidingbanners]);
 
   // 2. Featured Banners (Featured-Banner), sorted by sequence from /app-api/v1/app-banners
   const featureBannersFromApp = useMemo(() => {
-    if (rawFeatured?.length) return rawFeatured.map(normalizeBanner);
-    if (!allAppBanners?.length) return featureBanners || [];
+    if (rawFeatured?.length) return dedupeBanners(rawFeatured.map(normalizeBanner));
+    if (!allAppBanners?.length) return dedupeBanners(featureBanners || []);
     const filtered = allAppBanners
       .filter((b: any) => {
         const type = (b.banner_type || "").trim().toLowerCase();
         return type === "featured-banner" || type === "featured_banner";
       })
       .sort((a: any, b: any) => (a.sequence ?? 0) - (b.sequence ?? 0));
-    return filtered.length > 0 ? filtered.map(normalizeBanner) : (featureBanners || []);
+    return filtered.length > 0
+      ? dedupeBanners(filtered.map(normalizeBanner))
+      : dedupeBanners(featureBanners || []);
   }, [rawFeatured, allAppBanners, featureBanners]);
 
   // 3. Home Bottom Banners (Home-Bottom), sorted by sequence from /app-api/v1/app-banners
   const homeBottomBannersFromApp = useMemo(() => {
-    if (rawBottom?.length) return rawBottom.map(normalizeBanner);
+    if (rawBottom?.length) return dedupeBanners(rawBottom.map(normalizeBanner));
     if (allAppBanners && allAppBanners.length > 0) {
       const filtered = allAppBanners
         .filter((b: any) => {
@@ -897,14 +926,15 @@ export default function HomeScreen() {
         })
         .sort((a: any, b: any) => (a.sequence ?? 0) - (b.sequence ?? 0));
       if (filtered.length > 0) {
-        return filtered.map(normalizeBanner);
+        return dedupeBanners(filtered.map(normalizeBanner));
       }
     }
-    return Array.isArray(homeBottomBanners)
+    const fallback = Array.isArray(homeBottomBanners)
       ? homeBottomBanners
       : homeBottomBanners
         ? [homeBottomBanners]
         : [];
+    return dedupeBanners(fallback);
   }, [rawBottom, allAppBanners, homeBottomBanners]);
 
   const promoHeight = useSharedValue(0);
@@ -1237,14 +1267,89 @@ export default function HomeScreen() {
 
     const findBannerById = (bannerId: number | null) => {
       if (!bannerId) return null;
-      const raw = allAppBanners?.find((b: any) => b.id === bannerId);
+      const raw = allAppBanners?.find((b: any) => b.id === bannerId || b.banner_id === bannerId);
       if (!raw) return null;
       return normalizeBanner(raw);
     };
 
-    const usedFeaturedBannerIds = new Set<number | string>();
-    const usedHomeBottomBannerIds = new Set<number | string>();
-    let popupBannerIndex = 0;
+    const collectReservedBannerIds = (tags: string[]) =>
+      new Set<number>(
+        activeItems
+          .filter(
+            (it) =>
+              tags.includes(it.section_tag?.trim().toLowerCase() ?? "") &&
+              it.banner_id != null,
+          )
+          .map((it) => Number(it.banner_id)),
+      );
+
+    const reservedFeaturedBannerIds = collectReservedBannerIds(["featured_banner"]);
+    const reservedHomeBottomBannerIds = collectReservedBannerIds([
+      "home_bottom_banner",
+      "home_bottom_carousel",
+    ]);
+    const reservedPopupBannerIds = collectReservedBannerIds([
+      "popup_banner",
+      "popup_banners",
+      "pop_up_banner",
+      "pop_up_banners",
+      "app_popup_banner",
+      "app_popup_banners",
+      "app_pop_up_banner",
+      "app_pop_up_banners",
+    ]);
+
+    const usedFeaturedKeys = new Set<string>();
+    const usedHomeBottomKeys = new Set<string>();
+    const usedPopupKeys = new Set<string>();
+    let hasRenderedMainBanner = false;
+
+    const pickUnusedBanner = <T extends { id?: any; banner_id?: any }>(
+      list: T[],
+      targetBannerId: number | null | undefined,
+      usedKeys: Set<string>,
+      reservedIds: Set<number>,
+      alsoLookupAllAppBanners = true,
+    ): { banner: T; key: string } | null => {
+      if (targetBannerId != null) {
+        const candidate =
+          list.find(
+            (b) => b.id === targetBannerId || b.banner_id === targetBannerId,
+          ) ||
+          (alsoLookupAllAppBanners
+            ? (findBannerById(targetBannerId) as unknown as T | null)
+            : null);
+
+        if (candidate) {
+          const candidateKey = getBannerKey(candidate);
+          if (!candidateKey || usedKeys.has(candidateKey)) {
+            return null;
+          }
+          return { banner: candidate, key: candidateKey };
+        }
+      }
+
+      const hasIds = list.some((b) => b.id != null || b.banner_id != null);
+
+      for (let i = 0; i < list.length; i++) {
+        const banner = list[i];
+        const bId = banner.id ?? banner.banner_id;
+        if (
+          hasIds &&
+          bId != null &&
+          reservedIds.has(Number(bId)) &&
+          Number(bId) !== targetBannerId
+        ) {
+          continue;
+        }
+        const key = getBannerKey(banner, i);
+        if (key && !usedKeys.has(key)) {
+          return { banner, key };
+        }
+      }
+
+      return null;
+    };
 
     for (const item of activeItems) {
       const tag = item.section_tag.trim().toLowerCase();
@@ -1252,11 +1357,14 @@ export default function HomeScreen() {
       switch (tag) {
         case "main_banner":
         case "sliding_banners":
-          dynamicSections.push({
-            id: `main_banner_${item.id}`,
-            type: "sliding_banners",
-            data: slidingBannersFromApp,
-          });
+          if (!hasRenderedMainBanner) {
+            hasRenderedMainBanner = true;
+            dynamicSections.push({
+              id: `main_banner_${item.id}`,
+              type: "sliding_banners",
+              data: slidingBannersFromApp,
+            });
+          }
           break;
 
         case "popup_banner":
@@ -1267,17 +1375,20 @@ export default function HomeScreen() {
         case "app_popup_banners":
         case "app_pop_up_banner":
         case "app_pop_up_banners": {
-          const matchedPopup = item.banner_id
-            ? activeBanners.find((b: any) => b.id === item.banner_id) || null
-            : popupBannerIndex < activeBanners.length
-              ? activeBanners[popupBannerIndex++]
-              : null;
+          const picked = pickUnusedBanner(
+            activeBanners || [],
+            item.banner_id,
+            usedPopupKeys,
+            reservedPopupBannerIds,
+            false,
+          );
 
-          if (matchedPopup && matchedPopup.popup_images?.length > 0) {
+          if (picked && picked.banner.popup_images?.length > 0) {
+            usedPopupKeys.add(picked.key);
             dynamicSections.push({
-              id: `popup_banner_${item.id}_${matchedPopup.id}`,
+              id: `popup_banner_${item.id}_${picked.key}`,
               type: "popup_banner_carousel",
-              data: matchedPopup.popup_images,
+              data: picked.banner.popup_images,
             });
           }
           break;
@@ -1306,41 +1417,19 @@ export default function HomeScreen() {
           break;
 
         case "featured_banner": {
-          let matchedBanner: any = null;
-          if (item.banner_id) {
-            const candidate =
-              findBannerById(item.banner_id) ||
-              featureBannersFromApp?.find(
-                (b: any) =>
-                  b.id === item.banner_id || b.banner_id === item.banner_id,
-              ) ||
-              null;
-            if (candidate) {
-              const cId = candidate.id ?? candidate.banner_id;
-              if (cId != null && !usedFeaturedBannerIds.has(cId)) {
-                matchedBanner = candidate;
-              }
-            }
-          }
+          const picked = pickUnusedBanner(
+            featureBannersFromApp || [],
+            item.banner_id,
+            usedFeaturedKeys,
+            reservedFeaturedBannerIds,
+          );
 
-          // Fallback only if we have an unused featured banner available
-          if (!matchedBanner) {
-            const nextUnused = featureBannersFromApp?.find((b: any) => {
-              const bId = b.id ?? b.banner_id;
-              return bId != null ? !usedFeaturedBannerIds.has(bId) : true;
-            });
-            if (nextUnused) {
-              matchedBanner = nextUnused;
-            }
-          }
-
-          if (matchedBanner) {
-            const bId = matchedBanner.id ?? matchedBanner.banner_id ?? `fb_${dynamicSections.length}`;
-            usedFeaturedBannerIds.add(bId);
+          if (picked) {
+            usedFeaturedKeys.add(picked.key);
             dynamicSections.push({
-              id: `featured_banner_${item.id}_${bId}`,
+              id: `featured_banner_${item.id}_${picked.key}`,
               type: "featured_banner",
-              data: matchedBanner,
+              data: picked.banner,
             });
           }
           break;
@@ -1348,71 +1437,47 @@ export default function HomeScreen() {
 
         case "home_bottom_banner":
         case "home_bottom_carousel": {
-          let matchedBottom: any = null;
-          if (item.banner_id) {
-            const candidate =
-              findBannerById(item.banner_id) ||
-              homeBottomBannersFromApp.find(
-                (b: any) =>
-                  b.id === item.banner_id || b.banner_id === item.banner_id,
-              ) ||
-              null;
-            if (candidate) {
-              const cId = candidate.id ?? candidate.banner_id;
-              if (cId != null && !usedHomeBottomBannerIds.has(cId)) {
-                matchedBottom = candidate;
-              }
-            }
+          const picked = pickUnusedBanner(
+            homeBottomBannersFromApp || [],
+            item.banner_id,
+            usedHomeBottomKeys,
+            reservedHomeBottomBannerIds,
+          );
+
+          if (picked) {
+            usedHomeBottomKeys.add(picked.key);
+            dynamicSections.push({
+              id: `home_bottom_${item.id}_${picked.key}`,
+              type: "home_bottom_carousel",
+              data: picked.banner,
+            });
           }
 
-          if (matchedBottom) {
-            const bId = matchedBottom.id ?? matchedBottom.banner_id ?? `hb_${dynamicSections.length}`;
-            usedHomeBottomBannerIds.add(bId);
-            dynamicSections.push({
-              id: `home_bottom_${item.id}_${bId}`,
-              type: "home_bottom_carousel",
-              data: matchedBottom,
-            });
-          } else {
-            // Check if there are further home_bottom_banner tags later in sequence
-            const currentIndex = activeItems.indexOf(item);
-            const remainingTags = activeItems
-              .slice(currentIndex + 1)
-              .filter(
-                (it) =>
-                  it.section_tag === "home_bottom_banner" ||
-                  it.section_tag === "home_bottom_carousel",
-              ).length;
+          // If this is the last home_bottom slot in sequence, also append any remaining unused bottom banners
+          const currentIndex = activeItems.indexOf(item);
+          const remainingTags = activeItems
+            .slice(currentIndex + 1)
+            .filter((it) => {
+              const t = it.section_tag?.trim().toLowerCase();
+              return t === "home_bottom_banner" || t === "home_bottom_carousel";
+            }).length;
 
-            if (remainingTags === 0) {
-              // This is the last (or only) home_bottom slot: push all remaining unused bottom banners
-              const unusedList = homeBottomBannersFromApp.filter((b: any) => {
-                const bId = b.id ?? b.banner_id;
-                return bId != null ? !usedHomeBottomBannerIds.has(bId) : true;
+          if (remainingTags === 0) {
+            while (true) {
+              const extra = pickUnusedBanner(
+                homeBottomBannersFromApp || [],
+                null,
+                usedHomeBottomKeys,
+                reservedHomeBottomBannerIds,
+                false,
+              );
+              if (!extra) break;
+              usedHomeBottomKeys.add(extra.key);
+              dynamicSections.push({
+                id: `home_bottom_${item.id}_${extra.key}`,
+                type: "home_bottom_carousel",
+                data: extra.banner,
               });
-              for (const banner of unusedList) {
-                const bId = banner.id ?? banner.banner_id ?? `hb_${dynamicSections.length}`;
-                usedHomeBottomBannerIds.add(bId);
-                dynamicSections.push({
-                  id: `home_bottom_${item.id}_${bId}`,
-                  type: "home_bottom_carousel",
-                  data: banner,
-                });
-              }
-            } else {
-              const nextUnused = homeBottomBannersFromApp.find((b: any) => {
-                const bId = b.id ?? b.banner_id;
-                return bId != null ? !usedHomeBottomBannerIds.has(bId) : true;
-              });
-              if (nextUnused) {
-                const bId = nextUnused.id ?? nextUnused.banner_id ?? `hb_${dynamicSections.length}`;
-                usedHomeBottomBannerIds.add(bId);
-                dynamicSections.push({
-                  id: `home_bottom_${item.id}_${bId}`,
-                  type: "home_bottom_carousel",
-                  data: nextUnused,
-                });
-              }
             }
           }
           break;
@@ -1505,16 +1570,14 @@ export default function HomeScreen() {
     }
 
     // Safety fallback: Ensure any remaining unused home bottom banners are shown before footer
-    const remainingUnusedBottom = homeBottomBannersFromApp.filter((b: any) => {
-      const bId = b.id ?? b.banner_id;
-      return bId != null ? !usedHomeBottomBannerIds.has(bId) : true;
-    });
-    for (const banner of remainingUnusedBottom) {
-      const bId = banner.id ?? banner.banner_id ?? `hb_rem_${dynamicSections.length}`;
-      usedHomeBottomBannerIds.add(bId);
+    for (let i = 0; i < homeBottomBannersFromApp.length; i++) {
+      const banner = homeBottomBannersFromApp[i];
+      const bKey = getBannerKey(banner, i);
+      if (!bKey || usedHomeBottomKeys.has(bKey)) continue;
+      usedHomeBottomKeys.add(bKey);
       const footerIndex = dynamicSections.findIndex((s) => s.type === "footer");
       const sectionObj = {
-        id: `home_bottom_remaining_${bId}`,
+        id: `home_bottom_remaining_${bKey}`,
         type: "home_bottom_carousel",
         data: banner,
       };
