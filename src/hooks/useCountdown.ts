@@ -10,8 +10,19 @@ export interface CountdownResult {
   expired: boolean;
 }
 
+const parseDate = (dateStr: string): number => {
+  if (!dateStr) return 0;
+  // Normalize MySQL "YYYY-MM-DD HH:MM:SS" to ISO 8601 for Hermes/iOS compatibility
+  const normalized =
+    typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(dateStr)
+      ? dateStr.replace(" ", "T")
+      : dateStr;
+  const ts = new Date(normalized).getTime();
+  return Number.isNaN(ts) ? 0 : ts;
+};
+
 const calculate = (expiryDate: string): CountdownResult => {
-  const diff = new Date(expiryDate).getTime() - Date.now();
+  const diff = parseDate(expiryDate) - Date.now();
   if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
   const totalSec = Math.floor(diff / 1000);
   return {

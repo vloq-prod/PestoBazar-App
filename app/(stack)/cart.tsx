@@ -142,12 +142,12 @@ export default function CartScreen() {
     isFetching: isCartFetching,
     error,
   } = useCart({
-    user_id: userId ? Number(userId) : undefined,
+    user_id: userId || undefined,
     visitor_id: visitorId || "",
   });
 
   const { data: cartCountData } = useCartCount({
-    user_id: userId ? Number(userId) : undefined,
+    user_id: userId || undefined,
     visitor_id: visitorId || "",
   });
 
@@ -1273,7 +1273,7 @@ export default function CartScreen() {
         >
           <View
             style={{
-              backgroundColor: colors.primary + 20,
+              backgroundColor: `${colors.primary}20`,
               paddingHorizontal: 20,
               paddingVertical: 7,
               marginTop: 1,

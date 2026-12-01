@@ -49,6 +49,7 @@ export default function UserInfo() {
   const [lastName, setLastName] = useState("");
   const [focusedField, setFocusedField] = useState<"first" | "last" | null>(null);
   const [errors, setErrors] = useState<{ firstName?: string; lastName?: string }>({});
+  const [otpError, setOtpError] = useState<string | null>(null);
 
   const lastNameRef = useRef<TextInput>(null);
 
@@ -69,6 +70,7 @@ export default function UserInfo() {
       return;
     }
     setErrors({});
+    setOtpError(null);
 
     const fullName = `${firstName.trim()} ${lastName.trim()}`;
 
@@ -84,7 +86,7 @@ export default function UserInfo() {
         },
         onError: () => {
           stopSmsOtpListener();
-          setErrors({ firstName: "Failed to send OTP. Try again." });
+          setOtpError("Failed to send OTP. Please try again.");
         },
       }
     );
@@ -258,6 +260,12 @@ export default function UserInfo() {
               <Text style={styles.errorText}>{errors.lastName}</Text>
             )}
           </View>
+
+          {!!otpError && (
+            <Text style={[styles.errorText, { marginBottom: spacing(10), textAlign: "center" }]}>
+              {otpError}
+            </Text>
+          )}
 
           {/* ── Continue Button (login.tsx style) ── */}
           <TouchableOpacity

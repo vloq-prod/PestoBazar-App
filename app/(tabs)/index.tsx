@@ -427,7 +427,7 @@ const AppSearchBar = React.memo(({ onPress }: any) => {
     >
       <TouchableOpacity
         activeOpacity={0.8}
-        onPress={() => (onPress ? onPress() : router.push("(stack)/shop"))}
+        onPress={() => (onPress ? onPress() : router.push("/(stack)/shop"))}
         className="flex-1 flex-row items-center border"
         style={{
           height: HEIGHT,
@@ -735,6 +735,15 @@ const parseBannerRedirect = (redirect?: string | null) => {
   if (clean.includes("/brands/")) {
     const slug = clean.split("/brands/").pop()?.split(/[?#\s]/)[0] ?? "";
     return { app_redirect_key: "brands", app_redirect_value: slug };
+  }
+  if (clean.includes("/deals")) {
+    return { app_redirect_key: "deals", app_redirect_value: "deals" };
+  }
+  if (clean.includes("/diy")) {
+    return { app_redirect_key: "diy", app_redirect_value: "diy" };
+  }
+  if (clean.includes("/shop")) {
+    return { app_redirect_key: "shop", app_redirect_value: "shop" };
   }
   return { app_redirect_key: "", app_redirect_value: clean };
 };
@@ -1632,35 +1641,43 @@ export default function HomeScreen() {
                     triggerHaptic(35);
                     const headerBanner = headerBanners?.[0];
                     if (!headerBanner) return;
-                    if (headerBanner.banner_type === "products") {
-                      const isNumeric = !isNaN(Number(headerBanner.redirect));
+                    const parsed = parseBannerRedirect(headerBanner.redirect);
+                    const key =
+                      parsed.app_redirect_key ||
+                      (headerBanner.banner_type !== "App-Header-Banner"
+                        ? headerBanner.banner_type
+                        : "");
+                    const val = (parsed.app_redirect_value || headerBanner.redirect || "").trim();
+                    if (!val) return;
+                    if (key === "products") {
+                      const isNumeric = val !== "" && !isNaN(Number(val));
                       router.push({
                         pathname: "/(stack)/products/[slug]",
                         params: isNumeric
-                          ? { id: headerBanner.redirect, slug: "product" }
-                          : { slug: headerBanner.redirect, id: "slug" },
+                          ? { id: val, slug: "product" }
+                          : { slug: val, id: "slug" },
                       });
-                    } else if (
-                      headerBanner.banner_type === "categories" ||
-                      headerBanner.banner_type === "category"
-                    ) {
+                    } else if (key === "categories" || key === "category") {
                       router.push({
                         pathname: "/(stack)/shop",
-                        params: { category_slug: headerBanner.redirect },
+                        params: { category_slug: val },
                       });
-                    } else if (
-                      headerBanner.banner_type === "brands" ||
-                      headerBanner.banner_type === "brand"
-                    ) {
+                    } else if (key === "brands" || key === "brand") {
                       router.push({
                         pathname: "/(stack)/shop",
-                        params: { brand_slug: headerBanner.redirect },
+                        params: { brand_slug: val },
                       });
+                    } else if (key === "deals") {
+                      router.push("/(stack)/deals");
+                    } else if (key === "diy") {
+                      router.push("/(stack)/diy");
+                    } else if (key === "shop") {
+                      router.push("/(stack)/shop");
                     }
                   }}
                 >
                   <Image
-                    key={`header-banner-${headerBannerImageUri}-${isFocused}`}
+                    key={`header-banner-${headerBannerImageUri}`}
                     source={headerBannerSource}
                     style={{
                       width: "100%",
@@ -1779,7 +1796,7 @@ export default function HomeScreen() {
             }}
           >
             <Image
-              key={`main-banner-${mainBannerImageUri}-${isFocused}`}
+              key={`main-banner-${mainBannerImageUri}`}
               source={mainBannerSource}
               style={{
                 width: "100%",

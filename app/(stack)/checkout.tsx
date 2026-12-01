@@ -213,6 +213,7 @@ export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">(
     "online",
   );
+  const [isRazorpayOpen, setIsRazorpayOpen] = useState(false);
 
   // ── Items state ────────────────────────────────────────────────────────────
   const [isItemsExpanded, setIsItemsExpanded] = useState(false);
@@ -253,7 +254,8 @@ export default function Checkout() {
       isValidatingPincode ||
       isInitiatingOrder ||
       isCodSuccessPending ||
-      isPaymentSuccessPending
+      isPaymentSuccessPending ||
+      isRazorpayOpen
     ) {
       return;
     }
@@ -342,6 +344,14 @@ export default function Checkout() {
 
                   codSuccessMutate(codPayload, {
                     onSuccess: (res) => {
+                      if (!res || res.status !== 1) {
+                        console.warn("⚠️ [Checkout] COD Order returned status !== 1:", res);
+                        showToast(
+                          res?.message || "Failed to process COD order",
+                          "error",
+                        );
+                        return;
+                      }
                       console.log("🎉 [Checkout] COD Order Placed Successfully:", res);
                       clearCart();
                       queryClient.invalidateQueries({ queryKey: ["cart"] });
@@ -351,6 +361,9 @@ export default function Checkout() {
                         res.message || "Order placed successfully!",
                         "success",
                       );
+                      if (router.canDismiss()) {
+                        router.dismissAll();
+                      }
                       router.replace({
                         pathname: "/ordersuccess",
                         params: {
@@ -382,8 +395,15 @@ export default function Checkout() {
                   const activeRazorpayKey =
                     initRes.data?.key ||
                     razorpayKey ||
-                    process.env.EXPO_PUBLIC_RAZORPAY_KEY ||
-                    "rzp_test_S9hH56T4ntHqvV";
+                    process.env.EXPO_PUBLIC_RAZORPAY_KEY;
+
+                  if (!activeRazorpayKey) {
+                    showToast(
+                      "Payment configuration unavailable. Please try again.",
+                      "error",
+                    );
+                    return;
+                  }
 
                   // Guarantee integer paise for Razorpay SDK (prevents float mismatch on iOS)
                   const amountInPaise = Math.round(
@@ -431,12 +451,13 @@ export default function Checkout() {
                     contact: options.prefill?.contact,
                   });
 
+                  setIsRazorpayOpen(true);
+
                   // Small timeout ensures UIKit has completely settled after mutation state update on iOS
                   setTimeout(() => {
                     RazorpayCheckout.open(options)
                       .then((paymentRes: any) => {
                         console.log("🎉 [Checkout] Razorpay Payment Success from SDK:", paymentRes);
-                        showToast("Payment Successful!", "success");
 
                         // Step 5: Inform Backend about Success
                         const successPayload = {
@@ -449,11 +470,24 @@ export default function Checkout() {
 
                         paymentSuccessMutate(successPayload, {
                           onSuccess: (res) => {
+                            if (!res || res.status !== 1) {
+                              console.warn("⚠️ [Checkout] Backend Payment Verification returned status !== 1:", res);
+                              showToast(
+                                res?.message ||
+                                  "Payment recorded but verification failed. Please contact support.",
+                                "warning",
+                              );
+                              return;
+                            }
                             console.log("🎉 [Checkout] Backend Payment Verification Success:", res);
+                            showToast("Payment Successful!", "success");
                             clearCart();
                             queryClient.invalidateQueries({ queryKey: ["cart"] });
                             queryClient.invalidateQueries({ queryKey: ["cart-count"] });
                             queryClient.invalidateQueries({ queryKey: ["cart-quantity"] });
+                            if (router.canDismiss()) {
+                              router.dismissAll();
+                            }
                             router.replace({
                               pathname: "/ordersuccess",
                               params: {
@@ -477,9 +511,13 @@ export default function Checkout() {
                               "warning",
                             );
                           },
+                          onSettled: () => {
+                            setIsRazorpayOpen(false);
+                          },
                         });
                       })
                       .catch((error: any) => {
+                        setIsRazorpayOpen(false);
                         console.warn("⚠️ [Checkout] Razorpay Payment Dismissed or Failed:", error);
 
                         // Parse potential nested JSON error from Razorpay Native SDK
@@ -557,7 +595,8 @@ export default function Checkout() {
     isValidatingPincode ||
     isInitiatingOrder ||
     isCodSuccessPending ||
-    isPaymentSuccessPending;
+    isPaymentSuccessPending ||
+    isRazorpayOpen;
 
   useEffect(() => {
     const billing = addressData?.data?.billing_address ?? [];
@@ -614,7 +653,7 @@ export default function Checkout() {
   const razorpayKey =
     data?.data?.razorpay?.RAZORPAY_KEY ||
     process.env.EXPO_PUBLIC_RAZORPAY_KEY ||
-    "rzp_test_S9hH56T4ntHqvV";
+    "";
 
   const billingList: any[] = addressData?.data?.billing_address ?? [];
   const deliveryList: any[] = addressData?.data?.delivery_address ?? [];
@@ -1740,7 +1779,7 @@ export default function Checkout() {
             style={[
               styles.freeShippingBanner,
               {
-                backgroundColor: colors.primary + 20,
+                backgroundColor: `${colors.primary}20`,
                 borderColor: colors.primary + "28",
               },
             ]}
@@ -1769,7 +1808,7 @@ export default function Checkout() {
             style={[
               styles.freeShippingBanner,
               {
-                backgroundColor: colors.primary + 20,
+                backgroundColor: `${colors.primary}20`,
                 borderColor: colors.primary + "28",
               },
             ]}

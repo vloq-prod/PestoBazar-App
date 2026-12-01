@@ -82,7 +82,8 @@ export default function ItemCard({
 
   const mrpVal = Number(item.mrp);
   const sellingPriceVal = Number(item.selling_price);
-  const discountAmount = mrpVal > sellingPriceVal ? Math.round(mrpVal - sellingPriceVal) : null;
+  const rawDiscount = mrpVal > sellingPriceVal ? Math.round(mrpVal - sellingPriceVal) : 0;
+  const discountAmount = rawDiscount > 0 ? rawDiscount : null;
   const isB2b =
     (item as any).is_b2b_user === "Yes" ||
     String((item as any).is_b2b_user || "").toLowerCase() === "yes";

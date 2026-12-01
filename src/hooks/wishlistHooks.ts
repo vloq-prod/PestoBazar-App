@@ -1,6 +1,6 @@
 // src/hooks/wishlistHooks.ts
 
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo, useCallback, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addToWishlist,
@@ -45,9 +45,10 @@ export const useWishlistStoreCount = (): number => {
  * Route: POST /app-api/v1/get-wishlist-count
  */
 export const useWishlistCount = (params?: WishlistIdentityParams) => {
-  const visitorStore = useAppVisitorStore.getState();
-  const userId = params?.user_id ?? visitorStore.userId ?? "";
-  const visitorId = params?.visitor_id ?? visitorStore.visitorId ?? "";
+  const storeUserId = useAppVisitorStore((state) => state.userId);
+  const storeVisitorId = useAppVisitorStore((state) => state.visitorId);
+  const userId = params?.user_id ?? storeUserId ?? "";
+  const visitorId = params?.visitor_id ?? storeVisitorId ?? "";
 
   const query = useQuery<WishlistCountResponse>({
     queryKey: ["wishlist-count", String(userId), String(visitorId)],
@@ -67,9 +68,10 @@ export const useWishlistCount = (params?: WishlistIdentityParams) => {
  * Route: POST /app-api/v1/get-wishlist-data
  */
 export const useWishlistData = (params?: WishlistIdentityParams) => {
-  const visitorStore = useAppVisitorStore.getState();
-  const userId = params?.user_id ?? visitorStore.userId ?? "";
-  const visitorId = params?.visitor_id ?? visitorStore.visitorId ?? "";
+  const storeUserId = useAppVisitorStore((state) => state.userId);
+  const storeVisitorId = useAppVisitorStore((state) => state.visitorId);
+  const userId = params?.user_id ?? storeUserId ?? "";
+  const visitorId = params?.visitor_id ?? storeVisitorId ?? "";
   const setWishlist = useWishlistStore((state) => state.setWishlist);
 
   const query = useQuery<WishlistDataResponse>({
@@ -289,9 +291,13 @@ export const useRemoveFromWishlist = () => {
 export const useToggleWishlist = () => {
   const { mutate: addToWishlistMutate, isPending } = useAddToWishlist();
   const { showToast } = useToast();
+  const togglingIdsRef = useRef<Set<number>>(new Set());
 
   const toggle = useCallback(
     (productId: number, options?: { onError?: (err: any) => void }) => {
+      if (togglingIdsRef.current.has(productId)) return;
+      togglingIdsRef.current.add(productId);
+
       const { userId, visitorId } = useAppVisitorStore.getState();
       const wishlistStore = useWishlistStore.getState();
 
@@ -312,6 +318,9 @@ export const useToggleWishlist = () => {
             // Revert state on error
             wishlistStore.setWishlisted(productId, wasWishlisted);
             options?.onError?.(err);
+          },
+          onSettled: () => {
+            togglingIdsRef.current.delete(productId);
           },
         }
       );

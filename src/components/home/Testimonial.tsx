@@ -37,10 +37,11 @@ const StarRating = ({
 );
 
 // ─── Initials ─────────────────────────────────────────────
-const getInitials = (name: string) => {
-  const parts = name.trim().split(" ");
-  if (parts.length === 1) return parts[0][0]?.toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
+const getInitials = (name?: string | null) => {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0][0]?.toUpperCase() ?? "";
+  return ((parts[0][0] ?? "") + (parts[1][0] ?? "")).toUpperCase();
 };
 
 // ─── Card ────────────────────────────────────────────────

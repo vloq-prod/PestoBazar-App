@@ -108,14 +108,14 @@ export const useProductReviews = ({ product_id }: Params) => {
     initialPageParam: 1,
 
     getNextPageParam: (lastPage) => {
-      const pagination = lastPage.data.pagination;
+      const pagination = lastPage?.data?.pagination;
 
-      return pagination.has_more ? pagination.current_page + 1 : undefined;
+      return pagination?.has_more ? pagination.current_page + 1 : undefined;
     },
   });
 
   const reviews =
-    query.data?.pages.flatMap((page) => page.data.grouped_reviews) ?? [];
+    query.data?.pages.flatMap((page) => page?.data?.grouped_reviews ?? []) ?? [];
 
   const mediaGallery =
     query.data?.pages[0]?.data?.media_gallery?.items ?? [];

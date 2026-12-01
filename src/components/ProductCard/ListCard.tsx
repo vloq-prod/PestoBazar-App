@@ -52,7 +52,8 @@ const ListCard: React.FC<Props> = ({ item, onPress, onAddToCart }) => {
       ? rawExclusive
       : price;
 
-  const discountAmount = mrp > price ? Math.round(mrp - price) : null;
+  const rawDiscount = mrp > price ? Math.round(mrp - price) : 0;
+  const discountAmount = rawDiscount > 0 ? rawDiscount : null;
   const rating = Number(item.avg_rating);
   const showRating = rating > 0;
 

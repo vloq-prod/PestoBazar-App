@@ -64,7 +64,7 @@ const OrderStatusTracker: React.FC<OrderStatusTrackerProps> = ({
 
   React.useEffect(() => {
     if (!isCancelled) {
-      Animated.loop(
+      const anim = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, {
             toValue: 1.6,
@@ -79,7 +79,9 @@ const OrderStatusTracker: React.FC<OrderStatusTrackerProps> = ({
             easing: Easing.inOut(Easing.ease),
           }),
         ]),
-      ).start();
+      );
+      anim.start();
+      return () => anim.stop();
     }
   }, [isCancelled]);
 
@@ -135,6 +137,9 @@ const OrderStatusTracker: React.FC<OrderStatusTrackerProps> = ({
 
   const getActiveIndex = (status: string) => {
     const s = (status || "").toLowerCase().trim();
+    if (s.includes("undelivered")) {
+      return 3; // Still in delivery / failed attempt, NOT delivered
+    }
     if (s.includes("delivered") || s.includes("completed") || s.includes("refunded")) {
       return 4; // Product Delivered
     }

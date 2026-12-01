@@ -214,7 +214,7 @@ const ProductDetails = () => {
   const { addToCart, loading: isCartLoading } = useAddToCart();
   const { saveRecentlyViewed } = useSaveRecentlyViewed();
   const { data: cartCountData } = useCartCount({
-    user_id: userId ? Number(userId) : undefined,
+    user_id: userId || undefined,
     visitor_id: visitorId || "",
   });
   const cartCount = cartCountData?.data ?? 0;
@@ -1856,9 +1856,9 @@ const ProductDetails = () => {
         )}
 
         {/* ── Reviews ── */}
-        {realProductId !== undefined && (
+        {(productInfo?.id !== undefined || realProductId !== undefined) && (
           <View onLayout={handleReviewSectionLayout}>
-            <ReviewSection product_id={realProductId} />
+            <ReviewSection product_id={Number(productInfo?.id ?? realProductId)} />
           </View>
         )}
       </Animated.ScrollView>

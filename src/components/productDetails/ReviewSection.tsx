@@ -495,7 +495,7 @@ const ReviewSection = ({ product_id }: Props) => {
         <TouchableOpacity
           onPress={() =>
             router.push({
-              pathname: "(stack)/reviews/[reviewsid]",
+              pathname: "/(stack)/reviews/[reviewsid]",
               params: {
                 reviewsid: product_id,
               },

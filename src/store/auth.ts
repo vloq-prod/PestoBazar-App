@@ -3,6 +3,10 @@ import { StorageUtil } from "../utils/storage";
 import { createVisitor } from "../api/auth.api";
 import { resetAnalytics } from "../lib/analytics";
 import { queryClient } from "../lib/queryClient";
+import { useCartStore } from "./cartStore";
+import { useWishlistStore } from "./wishlistStore";
+
+let _resettingVisitorPromise: Promise<string | null> | null = null;
 
 interface AppState {
   // Visitor
@@ -29,6 +33,7 @@ interface AppState {
     userName: string,
     email?: string,
     avatar?: string,
+    mobile?: string,
   ) => Promise<void>;
   setGoogleUser: (
     userId: string,
@@ -90,27 +95,44 @@ export const useAppVisitorStore = create<AppState>((set) => ({
   },
 
   resetVisitor: async () => {
-    await StorageUtil.clearVisitor();
-    set({ visitorId: null, token: null });
-    try {
-      const res = await createVisitor({ visitor_id: "" });
-      if (res && res.visitor_id && res.token) {
-        await StorageUtil.setVisitor(res.visitor_id, res.token);
-        set({ visitorId: res.visitor_id, token: res.token });
-        return res.visitor_id;
-      }
-    } catch (e) {
-      console.warn("Failed to reset visitor:", e);
+    if (_resettingVisitorPromise) {
+      return _resettingVisitorPromise;
     }
-    return null;
+    _resettingVisitorPromise = (async () => {
+      await StorageUtil.clearVisitor();
+      set({ visitorId: null, token: null });
+      try {
+        const res = await createVisitor({ visitor_id: "" });
+        if (res && res.visitor_id && res.token) {
+          await StorageUtil.setVisitor(res.visitor_id, res.token);
+          set({ visitorId: res.visitor_id, token: res.token });
+          return res.visitor_id;
+        }
+      } catch (e) {
+        console.warn("Failed to reset visitor:", e);
+      }
+      return null;
+    })().finally(() => {
+      _resettingVisitorPromise = null;
+    });
+    return _resettingVisitorPromise;
   },
 
   // ── User ─────────────────────────────────────────
-  setUser: async (userId, userName, email, avatar) => {
+  setUser: async (userId, userName, email, avatar, mobile) => {
     await StorageUtil.setUser(userId, userName, email, avatar);
-    console.log("📦 [AUTH STORE setUser]:", { userId, userName, email, avatar });
+    if (mobile) {
+      await StorageUtil.setUserMobile(mobile);
+    }
+    console.log("📦 [AUTH STORE setUser]:", { userId, userName, email, avatar, mobile });
     queryClient.clear();
-    set({ userId, userName, userEmail: email, userAvatar: avatar });
+    set((state) => ({
+      userId,
+      userName,
+      userEmail: email,
+      userAvatar: avatar,
+      userMobile: mobile ?? state.userMobile,
+    }));
   },
 
   setGoogleUser: async (userId, userName, email, avatar) => {
@@ -162,6 +184,8 @@ export const useAppVisitorStore = create<AppState>((set) => ({
   logout: async () => {
     await StorageUtil.clearUser();
     await StorageUtil.clearB2BSession();
+    useCartStore.getState().clearCart();
+    useWishlistStore.getState().clearWishlist();
     resetAnalytics();
     console.log("📦 [AUTH STORE logout]: logged out");
     queryClient.clear();
@@ -172,5 +196,6 @@ export const useAppVisitorStore = create<AppState>((set) => ({
       userAvatar: null,
       userMobile: null,
     });
+    await useAppVisitorStore.getState().resetVisitor();
   },
 }));

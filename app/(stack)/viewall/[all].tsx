@@ -91,6 +91,14 @@ const AllProducts = () => {
 
   const title = getSectionTitle();
 
+  const selectedSection = sections.find((sec) => sec.title === title);
+  const products = selectedSection?.products || [];
+
+  // ✅ MAPPED DATA (must be called unconditionally before any early return)
+  const mappedProducts = React.useMemo(() => {
+    return products.map(mapProductToListingItem);
+  }, [products]);
+
   if (loading) {
     return (
       <View style={[styles.root, { backgroundColor: colors.background, justifyContent: "center", alignItems: "center" }]}>
@@ -98,17 +106,6 @@ const AllProducts = () => {
       </View>
     );
   }
-
-  const selectedSection = sections.find((sec) => sec.title === title);
-  const products = selectedSection?.products || [];
-
-  // const { addToCart } = useAddToCart(); // 🗑️ Handled internally by cards
-  // const {visitorId, userId} = useAppVisitorStore((state) => state);
-
-  // ✅ MAPPED DATA
-  const mappedProducts = React.useMemo(() => {
-    return products.map(mapProductToListingItem);
-  }, [products]);
 
   const handleAddToCart = (item: ListingItem, qty: number) => {
     // 🚀 Internalized in ProductCard

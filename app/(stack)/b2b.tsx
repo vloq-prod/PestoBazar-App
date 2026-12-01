@@ -3039,8 +3039,8 @@ export default function B2BScreen() {
         business_city: businessCity.trim(),
         business_state_id: businessStateId!,
         business_pincode: businessPincode.trim(),
-        delivery_same_as_business: "Yes",
-        warehouse_same: "Yes",
+        delivery_same_as_business: deliverySame || "Yes",
+        warehouse_same: warehouseSame || "Yes",
       };
 
       const response = await saveAddressDetails(payload);
@@ -4576,7 +4576,12 @@ export default function B2BScreen() {
                 maxLength={10}
                 value={mobile}
                 onChangeText={(val) => {
-                  setMobile(val.replace(/[^0-9]/g, ""));
+                  const cleaned = val.replace(/[^0-9]/g, "");
+                  if (cleaned !== mobile) {
+                    setIsVerified(false);
+                    setLastCompletedStep(0);
+                  }
+                  setMobile(cleaned);
                   markFieldCorrected("mobile");
                   if (errors.mobile) setErrors({ ...errors, mobile: "" });
                 }}
@@ -5754,7 +5759,7 @@ export default function B2BScreen() {
                     marginTop: 2,
                   }}
                 >
-                  Upload required verification documents (PDF, JPG, PNG up to 5 MB)
+                  Upload required verification documents (JPG, PNG up to 5 MB)
                 </Text>
               </View>
 

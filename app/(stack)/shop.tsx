@@ -47,7 +47,7 @@ import SortBottomSheet, {
 } from "../../src/modals/shop/SortBottomSheet";
 import AddToCartPreview from "../../src/components/cart/AddToCartPreview";
 
-const DEFAULT_PRICE = { from: 200, to: 50000 };
+const DEFAULT_PRICE = { from: 100, to: 50000 };
 
 export default function ShopScreen() {
   const { search, category_slug, brand_slug } = useLocalSearchParams();

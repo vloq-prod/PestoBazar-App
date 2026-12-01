@@ -62,15 +62,16 @@ export default function FeatureBanner({ item, loading, onPress }: Props) {
     app_redirect_key,
     app_redirect_value,
   }: BannerRedirect) => {
-    if (!app_redirect_key || !app_redirect_value) return;
+    const cleanVal = (app_redirect_value || "").trim();
+    if (!app_redirect_key || !cleanVal) return;
 
     if (app_redirect_key === "products") {
-      const isNumeric = !isNaN(Number(app_redirect_value));
+      const isNumeric = cleanVal !== "" && !isNaN(Number(cleanVal));
       router.push({
         pathname: "/(stack)/products/[slug]",
         params: isNumeric
-          ? { id: app_redirect_value, slug: "product" }
-          : { slug: app_redirect_value, id: "slug" },
+          ? { id: cleanVal, slug: "product" }
+          : { slug: cleanVal, id: "slug" },
       });
       return;
     }
@@ -82,7 +83,7 @@ export default function FeatureBanner({ item, loading, onPress }: Props) {
       router.push({
         pathname: "/(stack)/shop",
         params: {
-          category_slug: app_redirect_value,
+          category_slug: cleanVal,
         },
       });
       return;
@@ -92,10 +93,18 @@ export default function FeatureBanner({ item, loading, onPress }: Props) {
       router.push({
         pathname: "/(stack)/shop",
         params: {
-          brand_slug: app_redirect_value,
+          brand_slug: cleanVal,
         },
       });
       return;
+    }
+
+    if (app_redirect_key === "deals") {
+      router.push("/(stack)/deals");
+    } else if (app_redirect_key === "diy") {
+      router.push("/(stack)/diy");
+    } else if (app_redirect_key === "shop") {
+      router.push("/(stack)/shop");
     }
   };
 

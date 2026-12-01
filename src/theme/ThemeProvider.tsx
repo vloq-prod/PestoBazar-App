@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { useColorScheme as useRNColorScheme } from "react-native";
 import { useColorScheme } from "nativewind";
 import { lightTheme, darkTheme, ThemeColors } from "./colors";
 
@@ -21,8 +22,18 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const systemColorScheme = useRNColorScheme();
   const { setColorScheme } = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>("light");
+  const [mode, setModeState] = useState<ThemeMode>(
+    systemColorScheme === "dark" ? "dark" : "light"
+  );
+
+  // Sync when OS appearance changes
+  useEffect(() => {
+    if (systemColorScheme === "dark" || systemColorScheme === "light") {
+      setModeState(systemColorScheme);
+    }
+  }, [systemColorScheme]);
 
   const isDark = mode === "dark";
 

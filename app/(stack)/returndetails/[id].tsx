@@ -896,7 +896,9 @@ const ReturnDetails = () => {
                           Account Number
                         </Text>
                         <Text style={{ fontFamily: "Poppins_600SemiBold", fontSize: font(12), color: colors.text }}>
-                          {bank.account_number || "N/A"}
+                          {bank.account_number
+                            ? `${"*".repeat(Math.max(4, String(bank.account_number).length - 4))}${String(bank.account_number).slice(-4)}`
+                            : "N/A"}
                         </Text>
                       </View>
                       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -914,7 +916,14 @@ const ReturnDetails = () => {
                         UPI ID
                       </Text>
                       <Text style={{ fontFamily: "Poppins_600SemiBold", fontSize: font(12), color: colors.text }}>
-                        {bank.upi_id || "N/A"}
+                        {bank.upi_id
+                          ? (() => {
+                              const [userPart, domainPart] = String(bank.upi_id).split("@");
+                              return domainPart
+                                ? `${userPart.slice(0, 2)}${"*".repeat(Math.max(2, userPart.length - 2))}@${domainPart}`
+                                : `${String(bank.upi_id).slice(0, 2)}****`;
+                            })()
+                          : "N/A"}
                       </Text>
                     </View>
                   )}

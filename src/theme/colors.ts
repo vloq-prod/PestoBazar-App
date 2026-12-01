@@ -97,14 +97,14 @@ export const darkTheme = {
   surfaceElevated: palette.gray700,
   overlay: "rgba(0,0,0,0.7)",
 
-  // Brand — brand colors stay vivid on dark too
-  primary: palette.purpleLight,
+  // Brand — brand colors stay vivid and legible with white text on dark
+  primary: "#7c3aed",
   primaryLight: palette.purpleMuted,
-  primaryDark: palette.purple,
+  primaryDark: palette.purpleDark,
   primaryMuted: palette.purpleMuted,
   primaryForeground: palette.white,
-  backgroundSkeleton: palette.gray200,
-  backgroundgray: palette.gray100,
+  backgroundSkeleton: palette.gray700,
+  backgroundgray: palette.gray800,
 
   secondary: palette.redLight,
   secondaryLight: palette.redMuted,
@@ -134,7 +134,7 @@ export const darkTheme = {
   info: palette.info,
 
   // UI
-  inputBackground: palette.gray100,
+  inputBackground: palette.gray800,
   inputBorder: palette.gray700,
   cardBackground: palette.gray800,
   tabBar: palette.gray900,

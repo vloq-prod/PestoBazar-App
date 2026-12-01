@@ -13,8 +13,8 @@ module.exports = {
       colors: {
         // Brand
         primary: {
-          DEFAULT: "#3a286c",
-          light: "#4e3a8e",
+          DEFAULT: "#5f16e9",
+          light: "#E0D9F3",
           dark: "#261b4a",
           muted: "#5c4a9e",
           foreground: "#ffffff",

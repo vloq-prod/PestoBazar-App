@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import { View, Text, TouchableOpacity, BackHandler } from "react-native";
 import {
   Search,
@@ -8,7 +8,7 @@ import {
   Moon,
   ArrowLeft,
 } from "lucide-react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { useTheme } from "../../theme";
 import { useResponsive } from "../../utils/useResponsive";
 
@@ -66,20 +66,22 @@ const AppNavbar = ({
     }
   }, [router]);
 
-  useEffect(() => {
-    if (!showBack) return;
+  useFocusEffect(
+    useCallback(() => {
+      if (!showBack) return;
 
-    const onBackPress = () => {
-      handleBack();
-      return true;
-    };
+      const onBackPress = () => {
+        handleBack();
+        return true;
+      };
 
-    const backSub = BackHandler.addEventListener(
-      "hardwareBackPress",
-      onBackPress
-    );
-    return () => backSub.remove();
-  }, [showBack, handleBack]);
+      const backSub = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress
+      );
+      return () => backSub.remove();
+    }, [showBack, handleBack])
+  );
 
   return (
     <View

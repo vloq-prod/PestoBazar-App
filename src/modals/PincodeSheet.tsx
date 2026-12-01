@@ -32,7 +32,7 @@ const PincodeModal: React.FC<Props> = ({ visible, onClose, variationId }) => {
 
   const { loading, error } = useEstimatedDelivery({
     selected_variation_id: variationId ?? 0,
-    pincode: trigger ? (pincode ?? "") : "",
+    pincode: trigger ? localPincode : "",
   });
 
   useEffect(() => {

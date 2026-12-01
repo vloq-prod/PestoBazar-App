@@ -93,8 +93,8 @@ const PromoBanner = () => {
       ? (RNStatusBar.currentHeight ?? insets.top ?? 24)
       : insets.top;
 
-  const lightBg = "#fff";
-  const mutedText = "#5c4a9e";
+  const bannerBg = colors.background;
+  const mutedText = colors.primaryMuted;
 
   return (
     <View style={styles.container}>
@@ -103,7 +103,7 @@ const PromoBanner = () => {
           styles.innerContainer,
           {
             height: statusBarHeight + 54,
-            backgroundColor: "#fff",
+            backgroundColor: bannerBg,
             paddingTop: statusBarHeight + 6,
           },
         ]}
@@ -149,7 +149,7 @@ const PromoBanner = () => {
       </View>
 
       {/* Smooth Wavy underline decoration pointing downwards */}
-      <WavyDivider color={lightBg} height={PROMO_WAVE_HEIGHT} />
+      <WavyDivider color={bannerBg} height={PROMO_WAVE_HEIGHT} />
     </View>
   );
 };

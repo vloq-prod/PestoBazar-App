@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
+  ScrollView,
 } from "react-native";
 import { X, Check } from "lucide-react-native";
 import { useTheme } from "../../theme";
@@ -138,8 +139,9 @@ const SortBottomSheet = forwardRef<SortBottomSheetRef, Props>(
             </View>
 
             {/* Options */}
-            <View
-              style={{
+            <ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={{
                 paddingHorizontal: spacing(16),
                 paddingBottom: Math.max(insets.bottom, spacing(16)),
               }}
@@ -225,7 +227,7 @@ const SortBottomSheet = forwardRef<SortBottomSheetRef, Props>(
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>

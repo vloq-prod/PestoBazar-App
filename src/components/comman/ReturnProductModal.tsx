@@ -532,11 +532,16 @@ const ReturnProductModal: React.FC<ReturnProductModalProps> = ({
           </View>
         </View>
 
-        {/* Nested Modal for Reason Picker */}
-        <Modal visible={reasonModalVisible} animationType="slide" transparent>
+        {/* Overlay for Reason Picker (replaces nested Modal to prevent iOS UIKit freeze) */}
+        {reasonModalVisible && (
           <View
             style={{
-              flex: 1,
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 999,
               backgroundColor: "rgba(0,0,0,0.45)",
               justifyContent: "flex-end",
             }}
@@ -676,13 +681,18 @@ const ReturnProductModal: React.FC<ReturnProductModalProps> = ({
               />
             </View>
           </View>
-        </Modal>
+        )}
 
-        {/* Nested Modal for Sub-Reason Picker */}
-        <Modal visible={subReasonModalVisible} animationType="slide" transparent>
+        {/* Overlay for Sub-Reason Picker (replaces nested Modal to prevent iOS UIKit freeze) */}
+        {subReasonModalVisible && (
           <View
             style={{
-              flex: 1,
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 999,
               backgroundColor: "rgba(0,0,0,0.45)",
               justifyContent: "flex-end",
             }}
@@ -820,7 +830,7 @@ const ReturnProductModal: React.FC<ReturnProductModalProps> = ({
               />
             </View>
           </View>
-        </Modal>
+        )}
       </KeyboardAvoidingView>
     </Modal>
   );

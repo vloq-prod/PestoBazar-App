@@ -126,12 +126,12 @@ export interface AddToCartResponse {
 // src/types/cart.types.ts
 
 export interface GetCartParams {
-  user_id?: number;
+  user_id?: number | string;
   visitor_id?: string;
 }
 
 export interface UseCartParams {
-  user_id?: number;
+  user_id?: number | string;
   visitor_id?: string;
 }
 

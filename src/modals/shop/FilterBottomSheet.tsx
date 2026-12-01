@@ -207,9 +207,15 @@ const FilterBottomSheet = React.forwardRef<FilterBottomSheetRef, Props>(
     const [categorySearch, setCategorySearch] = useState("");
     const [brandSearch, setBrandSearch] = useState("");
     const [openKey, setOpenKey] = useState(0);
+    const appliedFiltersRef = React.useRef<FilterState>({
+      categories: [],
+      brands: [],
+      priceRange: { min: priceMin, max: priceMax },
+    });
 
     useEffect(() => {
       setPriceRange({ min: priceMin, max: priceMax });
+      appliedFiltersRef.current.priceRange = { min: priceMin, max: priceMax };
     }, [priceMin, priceMax]);
 
     // ── Derived ──────────────────────────────────────────────
@@ -251,16 +257,23 @@ const FilterBottomSheet = React.forwardRef<FilterBottomSheetRef, Props>(
     }, [priceMin, priceMax]);
 
     const handleApply = useCallback(() => {
-      onApply?.({
+      const nextApplied: FilterState = {
         categories: selectedCategories,
         brands: selectedBrands,
         priceRange,
-      });
+      };
+      appliedFiltersRef.current = nextApplied;
+      onApply?.(nextApplied);
       setVisible(false);
     }, [selectedCategories, selectedBrands, priceRange, onApply]);
 
     useImperativeHandle(ref, () => ({
       open: () => {
+        setSelectedCategories(appliedFiltersRef.current.categories);
+        setSelectedBrands(appliedFiltersRef.current.brands);
+        setPriceRange(appliedFiltersRef.current.priceRange);
+        setCategorySearch("");
+        setBrandSearch("");
         setOpenKey((k) => k + 1);
         setVisible(true);
       },

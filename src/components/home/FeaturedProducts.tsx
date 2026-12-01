@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ListRenderItemInfo,
 } from "react-native";
+import { useRouter } from "expo-router";
 import { useFeatured } from "../../hooks/homeHooks";
 import { FeaturedItem } from "../../types/home.types";
 import { useTheme } from "../../theme";
@@ -15,6 +16,7 @@ import ProductCard, { SkeletonCard } from "../ProductCard/ProductCard";
 const SKELETON_COUNT = 2;
 
 const FeaturedProducts: React.FC = () => {
+  const router = useRouter();
   const { featured, loading } = useFeatured();
   const { colors } = useTheme();
   const { font, spacing } = useResponsive();
@@ -39,11 +41,15 @@ const FeaturedProducts: React.FC = () => {
         }}
         cardWidth={CARD_WIDTH}
         onPress={() => {
-          // TODO: navigate to product detail using item.slug
+          const targetSlug = (item as any).slug || (item as any).product_slug || String(item.id);
+          router.push({
+            pathname: "/(stack)/products/[slug]",
+            params: { slug: targetSlug },
+          });
         }}
       />
     ),
-    [CARD_WIDTH],
+    [CARD_WIDTH, router],
   );
 
   const keyExtractor = useCallback((item: FeaturedItem) => String(item.id), []);

@@ -18,7 +18,7 @@ interface NotificationProviderProps {
 export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   children,
 }) => {
-  const { visitorId } = useAppVisitorStore();
+  const { visitorId, userId } = useAppVisitorStore();
   const { mutate: registerToken } = useRegisterDeviceToken();
 
   useEffect(() => {
@@ -41,6 +41,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         const payload = {
           token: result.token,
           visitor_id: visitorId,
+          ...(userId ? { user_id: userId } : {}),
           device_id: deviceId,
           platform: Platform.OS === "android" ? ("android" as const) : ("ios" as const),
           app_version: AppConfigUtil.appVersion,
@@ -49,6 +50,9 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         registerToken(payload);
       }
     })();
+  }, [visitorId, userId, registerToken]);
+
+  useEffect(() => {
 
     // 0. Cold-start check (when app is opened directly by tapping a notification while closed)
     Notifications.getLastNotificationResponseAsync().then((response) => {
@@ -118,7 +122,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       responseSubscription.remove();
       receivedSubscription.remove();
     };
-  }, [visitorId]);
+  }, []);
 
   // This provider is purely behavioral — it renders children as-is.
   // No context value is exposed because the token is only logged to console

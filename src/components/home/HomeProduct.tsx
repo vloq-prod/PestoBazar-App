@@ -166,7 +166,7 @@ const SectionHeader = ({ title, description }: any) => {
 // ─────────────────────────────────────────────
 const HomeProduct = () => {
   const userId = useAppVisitorStore((state) => state.userId);
-  const { sections, loading, error } = useHomeProduct(userId);
+  const { sections, loading, error, refetch } = useHomeProduct(userId);
   const { colors } = useTheme();
 
   const router = useRouter();
@@ -200,6 +200,7 @@ const HomeProduct = () => {
         </Text>
 
         <TouchableOpacity
+          onPress={() => refetch()}
           style={{
             backgroundColor: colors.primary,
             paddingHorizontal: 16,
@@ -245,7 +246,7 @@ const HomeProduct = () => {
               products={section.products}
               onPress={() =>
                 router.push({
-                  pathname: "(stack)/viewall/[all]",
+                  pathname: "/(stack)/viewall/[all]",
                   params: {
                     title: section.title,
                   },

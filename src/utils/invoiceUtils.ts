@@ -44,6 +44,14 @@ export const downloadAndOpenInvoice = async ({
       throw new Error(`Download failed with status ${downloadRes.status}`);
     }
 
+    const contentType =
+      downloadRes.headers?.["content-type"] ||
+      downloadRes.headers?.["Content-Type"] ||
+      "";
+    if (contentType && !contentType.toLowerCase().includes("application/pdf")) {
+      throw new Error(`Unexpected response type (${contentType}) instead of PDF`);
+    }
+
     // 2. Open Native Document Viewer / Share Sheet
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(downloadRes.uri, {

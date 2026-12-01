@@ -315,7 +315,7 @@ export default function SearchScreen() {
                   activeOpacity={0.8}
                   onPress={() => {
                     router.push({
-                      pathname: "(stack)/shop",
+                      pathname: "/(stack)/shop",
                       params: {
                         category_slug: item.product_url,
                       },

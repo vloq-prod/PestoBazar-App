@@ -187,9 +187,6 @@ const DescriptionAccordion: React.FC<Props> = ({ data }) => {
   const { spacing, font } = useResponsive();
   const [openId, setOpenId] = useState<number | null>(data?.[0]?.id ?? null);
 
-  if (!data || data.length === 0) return null;
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   const handleToggle = useCallback((id: number) => {
     LayoutAnimation.configureNext({
       duration: 300,
@@ -199,6 +196,8 @@ const DescriptionAccordion: React.FC<Props> = ({ data }) => {
     });
     setOpenId((prev) => (prev === id ? null : id));
   }, []);
+
+  if (!data || data.length === 0) return null;
 
   return (
     <View style={{ marginHorizontal: spacing(16) }}>

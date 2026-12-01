@@ -192,8 +192,8 @@ const SectionBlock = ({
 
 // ── Screen ───────────────────────────────────────────────────────
 export default function TermsScreen() {
-  const { colors } = useTheme();
-  const { data, isLoading } = useTerms();
+  const { colors, isDark } = useTheme();
+  const { data, isLoading, isError, refetch } = useTerms();
   const policyData = data?.data;
 
   return (
@@ -201,12 +201,24 @@ export default function TermsScreen() {
       style={[styles.root, { backgroundColor: colors.background }]}
       edges={["top"]}
     >
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <AppNavbar title="Terms and Conditions" showBack />
 
       {isLoading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : isError ? (
+        <View style={[styles.center, { padding: 24, gap: 12 }]}>
+          <Text style={{ color: colors.textSecondary, textAlign: "center" }}>
+            Failed to load content. Please try again.
+          </Text>
+          <TouchableOpacity
+            onPress={() => refetch()}
+            style={{ backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 }}
+          >
+            <Text style={{ color: "#fff", fontFamily: "Poppins_600SemiBold" }}>Retry</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <ScrollView

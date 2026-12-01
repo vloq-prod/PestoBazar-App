@@ -18,8 +18,8 @@ import { useFaq } from "../../src/hooks/contentHooks";
 import { Mail, Phone, MapPin } from "lucide-react-native";
 
 export default function FaqScreen() {
-  const { colors } = useTheme();
-  const { data, isLoading } = useFaq();
+  const { colors, isDark } = useTheme();
+  const { data, isLoading, isError, refetch } = useFaq();
   const { width } = useWindowDimensions();
   const contentWidth = width - 40;
 
@@ -82,12 +82,24 @@ export default function FaqScreen() {
       style={[styles.root, { backgroundColor: colors.background }]}
       edges={["top"]}
     >
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <AppNavbar title="Frequently Asked Questions" showBack />
 
       {isLoading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : isError ? (
+        <View style={[styles.center, { padding: 24, gap: 12 }]}>
+          <Text style={{ color: colors.textSecondary, textAlign: "center" }}>
+            Failed to load FAQs. Please try again.
+          </Text>
+          <TouchableOpacity
+            onPress={() => refetch()}
+            style={{ backgroundColor: colors.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 }}
+          >
+            <Text style={{ color: "#fff", fontFamily: "Poppins_600SemiBold" }}>Retry</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <ScrollView

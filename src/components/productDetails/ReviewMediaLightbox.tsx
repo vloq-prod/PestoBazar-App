@@ -192,7 +192,7 @@ const ReviewMediaLightbox: React.FC<Props> = ({
                 ) : (
                   <LightboxVideo
                     uri={item.video!}
-                    shouldPlay={activeIndex === index}
+                    shouldPlay={visible && activeIndex === index}
                   />
                 )}
               </View>

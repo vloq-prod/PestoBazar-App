@@ -190,15 +190,15 @@ export const BulkBuyerDetailsCard: React.FC<BulkBuyerDetailsCardProps> = ({
               {dealer.business_type || "Not provided"}
             </Text>
           </View>
-        </View>
 
-        <View style={itemBoxStyle}>
-          <Text style={itemLabelStyle} numberOfLines={1}>
-            Bulk Buyer Category
-          </Text>
-          <Text style={itemValueStyle} numberOfLines={2}>
-            {dealer.dealer_category || "Not provided"}
-          </Text>
+          <View style={itemBoxStyle}>
+            <Text style={itemLabelStyle} numberOfLines={1}>
+              Bulk Buyer Category
+            </Text>
+            <Text style={itemValueStyle} numberOfLines={2}>
+              {dealer.dealer_category || "Not provided"}
+            </Text>
+          </View>
         </View>
 
         {/* Row 2: GSTIN & Years in Business in 1 row */}

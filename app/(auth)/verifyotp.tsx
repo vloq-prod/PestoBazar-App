@@ -68,18 +68,23 @@ export default function VerifyOtpScreen() {
 
 
 
-  // ── Countdown Timer ──
+  // ── Countdown Timer (timestamp-based so backgrounding doesn't freeze it) ──
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
+  const endTimeRef = useRef<number>(Date.now() + 30_000);
 
   useEffect(() => {
-    if (timer <= 0) {
-      setCanResend(true);
-      return;
-    }
-    const interval = setInterval(() => setTimer((t) => t - 1), 1000);
+    if (canResend) return;
+    const interval = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setTimer(remaining);
+      if (remaining <= 0) {
+        setCanResend(true);
+        clearInterval(interval);
+      }
+    }, 500);
     return () => clearInterval(interval);
-  }, [timer]);
+  }, [canResend]);
 
   const formattedTimer = `${String(Math.floor(timer / 60)).padStart(2, "0")}:${String(timer % 60).padStart(2, "0")}`;
 
@@ -360,6 +365,7 @@ export default function VerifyOtpScreen() {
             {
               onSuccess: () => {
                 setError("");
+                endTimeRef.current = Date.now() + 30_000;
                 setTimer(30);
                 setCanResend(false);
               },

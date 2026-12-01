@@ -9,6 +9,7 @@ import {
   StatusBar,
 } from "react-native";
 import React, { useState, useMemo } from "react";
+import { router } from "expo-router";
 import { Image } from "expo-image";
 import AppNavbar from "../../src/components/comman/AppNavbar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -77,8 +78,21 @@ const DiyScreen = () => {
   }, [products]);
 
   const handleBannerPress = () => {
-    if (banner?.redirect) {
-      Linking.openURL(banner.redirect).catch(() => {});
+    const redirect = banner?.redirect?.trim();
+    if (!redirect) return;
+    if (redirect.includes("/products/")) {
+      const slug = redirect.split("/products/").pop()?.split(/[?#\s]/)[0] ?? "";
+      if (slug) router.push({ pathname: "/(stack)/products/[slug]", params: { slug } });
+    } else if (redirect.includes("/categories/")) {
+      const slug = redirect.split("/categories/").pop()?.split(/[?#\s]/)[0] ?? "";
+      if (slug) router.push({ pathname: "/(stack)/shop", params: { category_slug: slug } });
+    } else if (redirect.includes("/brands/")) {
+      const slug = redirect.split("/brands/").pop()?.split(/[?#\s]/)[0] ?? "";
+      if (slug) router.push({ pathname: "/(stack)/shop", params: { brand_slug: slug } });
+    } else if (redirect.startsWith("/")) {
+      router.push(redirect as any);
+    } else if (/^https?:\/\//i.test(redirect)) {
+      Linking.openURL(redirect).catch(() => {});
     }
   };
 
