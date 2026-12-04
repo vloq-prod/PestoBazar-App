@@ -111,6 +111,32 @@ const CategoryDetails = () => {
     setSelectedCategory(item);
   }, []);
 
+  useEffect(() => {
+    console.log("📂 [CategoryDetails] Debug:", {
+      params: { slug, name, image, selectedSubCategoryId },
+      mainCategoryId,
+      isMainCategoryIdNaN: Number.isNaN(mainCategoryId),
+      categoryId,
+      catLoading,
+      categoriesCount: categories?.length ?? 0,
+      mainCategory,
+      selectedCategory,
+      productCount,
+    });
+  }, [
+    slug,
+    name,
+    image,
+    selectedSubCategoryId,
+    mainCategoryId,
+    categoryId,
+    catLoading,
+    categories,
+    mainCategory,
+    selectedCategory,
+    productCount,
+  ]);
+
   const toggleViewMode = useCallback(() => {
     setViewMode((prev) => (prev === "grid" ? "list" : "grid"));
   }, []);
