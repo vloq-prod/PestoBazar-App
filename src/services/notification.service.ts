@@ -21,6 +21,12 @@ import * as Device from "expo-device";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
+import {
+  getMessaging,
+  getToken,
+  isDeviceRegisteredForRemoteMessages,
+  registerDeviceForRemoteMessages,
+} from "@react-native-firebase/messaging";
 
 /**
  * getOrCreateDeviceId
@@ -154,12 +160,22 @@ export async function registerForPushNotifications(): Promise<FCMTokenResult> {
     }
 
     // ── Step 4: Get native FCM token ───────────────────────────────────────
-    // getDevicePushTokenAsync() returns the raw OS-level push token.
-    // On Android this is the FCM registration token.
-    // On iOS this is the APNs token (a different format).
-    const devicePushToken = await Notifications.getDevicePushTokenAsync();
+    // On Android, getDevicePushTokenAsync() returns the FCM registration token.
+    // On iOS, getDevicePushTokenAsync() returns a raw APNs hex token, so we use
+    // @react-native-firebase/messaging to obtain the actual FCM token.
+    let fcmToken: string;
 
-    const fcmToken = devicePushToken.data as string;
+    if (Platform.OS === "ios") {
+      const messagingInstance = getMessaging();
+      if (!isDeviceRegisteredForRemoteMessages(messagingInstance)) {
+        await registerDeviceForRemoteMessages(messagingInstance);
+      }
+      fcmToken = await getToken(messagingInstance);
+    } else {
+      const devicePushToken = await Notifications.getDevicePushTokenAsync();
+      fcmToken = devicePushToken.data as string;
+    }
+
     console.log("🔥 ==================== [FCM TOKEN] ====================");
     console.log(fcmToken);
     console.log("🔥 =====================================================");

@@ -833,15 +833,20 @@ export default function HomeScreen() {
       Extrapolation.CLAMP,
     );
 
-    return {
-      transform: [
-        {
-          translateY: interpolate(
+    const translateY =
+      scrollY.value < 0
+        ? -scrollY.value
+        : interpolate(
             scrollY.value,
             [0, 80],
             [0, -62],
             Extrapolation.CLAMP,
-          ),
+          );
+
+    return {
+      transform: [
+        {
+          translateY,
         },
       ],
       shadowColor: "#000",
@@ -977,8 +982,6 @@ export default function HomeScreen() {
     try {
       if (Platform.OS === "android") {
         Vibration.vibrate(40);
-      } else {
-        Vibration.vibrate();
       }
     } catch {
       // Ignore vibration error on unsupported platforms
@@ -1126,16 +1129,17 @@ export default function HomeScreen() {
   const BOTTOM_PADDING = spacing(5);
   const GAP = spacing(10);
 
-  const HEADER_HEIGHT_BASE =
+  const HEADER_HEIGHT_BASE = Math.round(
     insets.top +
-    TOP_PADDING +
-    NAVBAR_HEIGHT +
-    GAP +
-    SEARCH_HEIGHT +
-    GAP +
-    CATEGORY_MARGIN_TOP +
-    CATEGORY_HEIGHT +
-    BOTTOM_PADDING;
+      TOP_PADDING +
+      NAVBAR_HEIGHT +
+      GAP +
+      SEARCH_HEIGHT +
+      GAP +
+      CATEGORY_MARGIN_TOP +
+      CATEGORY_HEIGHT +
+      BOTTOM_PADDING,
+  );
 
   const animatedHeaderContainerStyle = useAnimatedStyle(() => {
     return {
@@ -1858,15 +1862,15 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={Platform.OS === "android" ? refreshing : false}
             onRefresh={onRefresh}
             colors={[colors.primary]}
-            tintColor={colors.primary}
+            tintColor="transparent"
             progressViewOffset={Platform.OS === "android" ? insets.top + 8 : 0}
           />
         }
         contentContainerStyle={{
-          paddingTop: HEADER_HEIGHT_BASE,
+          paddingTop: Math.max(0, HEADER_HEIGHT_BASE - 1),
           paddingBottom: 110,
         }}
         ListHeaderComponent={renderListHeader}

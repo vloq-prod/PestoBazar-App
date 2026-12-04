@@ -11,7 +11,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   // @ts-ignore
   newArchEnabled: true,
-  userInterfaceStyle: "automatic",
+  userInterfaceStyle: "light",
 
   scheme: [
     "pestobazaar",
@@ -76,6 +76,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     googleServicesFile: "./GoogleService-Info.plist",
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      UIBackgroundModes: ["remote-notification"],
       NSPhotoLibraryUsageDescription:
         "Pestobazaar needs access to your photo library to let you select and upload profile pictures, KYC documents, and product return photos.",
       NSCameraUsageDescription:

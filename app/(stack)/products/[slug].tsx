@@ -219,6 +219,30 @@ const ProductDetails = () => {
   });
   const cartCount = cartCountData?.data ?? 0;
 
+  useEffect(() => {
+    console.log("📦 [ProductDetails] DeepLink & API Debug:", {
+      params: { id, product_slug, slug, variation_id },
+      userId,
+      visitorId,
+      cartCountData,
+      cartCount,
+      productId: data?.product?.id,
+      productName: data?.product?.product_name,
+      productError: error?.message,
+    });
+  }, [
+    id,
+    product_slug,
+    slug,
+    variation_id,
+    userId,
+    visitorId,
+    cartCountData,
+    cartCount,
+    data,
+    error,
+  ]);
+
   // ─── Data Extraction ────────────────────────────────────────
   const productInfo = data?.product;
   const isComboProduct =

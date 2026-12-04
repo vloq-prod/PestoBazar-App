@@ -3,11 +3,9 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useState,
 } from "react";
-import { useColorScheme as useRNColorScheme } from "react-native";
 import { useColorScheme } from "nativewind";
-import { lightTheme, darkTheme, ThemeColors } from "./colors";
+import { lightTheme, ThemeColors } from "./colors";
 
 type ThemeMode = "light" | "dark";
 
@@ -22,35 +20,24 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const systemColorScheme = useRNColorScheme();
   const { setColorScheme } = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>(
-    systemColorScheme === "dark" ? "dark" : "light"
-  );
+  const mode: ThemeMode = "light";
+  const isDark = false;
 
-  // Sync when OS appearance changes
+  // Always force NativeWind to light mode
   useEffect(() => {
-    if (systemColorScheme === "dark" || systemColorScheme === "light") {
-      setModeState(systemColorScheme);
-    }
-  }, [systemColorScheme]);
+    setColorScheme("light");
+  }, [setColorScheme]);
 
-  const isDark = mode === "dark";
-
-  // Sync NativeWind's colorScheme whenever isDark changes
-  useEffect(() => {
-    setColorScheme(isDark ? "dark" : "light");
-  }, [isDark, setColorScheme]);
-
-  const setMode = useCallback((newMode: ThemeMode) => {
-    setModeState(newMode);
-  }, []);
+  const setMode = useCallback((_newMode: ThemeMode) => {
+    setColorScheme("light");
+  }, [setColorScheme]);
 
   const toggleTheme = useCallback(() => {
-    setModeState((prev) => (prev === "dark" ? "light" : "dark"));
-  }, []);
+    setColorScheme("light");
+  }, [setColorScheme]);
 
-  const colors = isDark ? darkTheme : lightTheme;
+  const colors = lightTheme;
 
   return (
     <ThemeContext.Provider

@@ -299,8 +299,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       try {
         if (Platform.OS === "android") {
           Vibration.vibrate(35);
-        } else {
-          Vibration.vibrate();
         }
       } catch {
         // Ignore
@@ -399,8 +397,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             try {
               if (Platform.OS === "android") {
                 Vibration.vibrate(35);
-              } else {
-                Vibration.vibrate();
               }
             } catch {
               // Ignore
@@ -431,8 +427,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           try {
             if (Platform.OS === "android") {
               Vibration.vibrate(35);
-            } else {
-              Vibration.vibrate();
             }
           } catch {
             // Ignore

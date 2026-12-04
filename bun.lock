@@ -15,6 +15,7 @@
         "@react-native-community/netinfo": "11.4.1",
         "@react-native-firebase/analytics": "^26.4.0",
         "@react-native-firebase/app": "^26.4.0",
+        "@react-native-firebase/messaging": "^26.4.0",
         "@tanstack/react-query": "^5.90.21",
         "axios": "^1.21.1",
         "expo": "~54.0.37",
@@ -707,6 +708,8 @@
     "@react-native-firebase/analytics": ["@react-native-firebase/analytics@26.4.2", "", { "dependencies": { "superstruct": "^2.0.2" }, "peerDependencies": { "@react-native-firebase/app": "26.4.2", "expo": ">=47.0.0" }, "optionalPeers": ["expo"] }, "sha512-A2bMPdMhk6ZAWr4YMTN6By6uc6lznVtdBK6NGPOX3EWM3AmqGrhKdTUplFyXRKggaXRUTNHFNrmgIiQCSjlODg=="],
 
     "@react-native-firebase/app": ["@react-native-firebase/app@26.4.2", "", { "dependencies": { "firebase": "12.17.1" }, "peerDependencies": { "expo": ">=47.0.0", "react": "*", "react-native": "*" }, "optionalPeers": ["expo"] }, "sha512-CJ+a3TEAUFHyO0yrqnyew3ncJ/C6a1HsEZJ92d4GDgmnhOd1707/xdCT9DRzR7N0M1lXRPR7D54PWfM94R4wSQ=="],
+
+    "@react-native-firebase/messaging": ["@react-native-firebase/messaging@26.4.2", "", { "peerDependencies": { "@react-native-firebase/app": "26.4.2", "expo": ">=47.0.0" }, "optionalPeers": ["expo"] }, "sha512-GaqwLxe86qJCdEWpW+OWZ6nbddkKzZcVmzaUfzWny/iaTlYZgbD8ymg2KyK34ZnDc4t37RdEj7OQ8SlBp6GJpg=="],
 
     "@react-native/assets-registry": ["@react-native/assets-registry@0.81.5", "", {}, "sha512-705B6x/5Kxm1RKRvSv0ADYWm5JOnoiQ1ufW7h8uu2E6G9Of/eE6hP/Ivw3U5jI16ERqZxiKQwk34VJbB0niX9w=="],
 
