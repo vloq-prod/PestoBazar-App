@@ -1264,7 +1264,11 @@ export default function HomeScreen() {
 
     // Filter enabled items with non-empty tags and sort ascending by sequence
     const activeItems = sectionSequence
-      .filter((item) => item.is_enabled === 1 && item.section_tag?.trim())
+      .filter(
+        (item) =>
+          (Number(item.is_enabled) === 1 || (item.is_enabled as any) === true) &&
+          item.section_tag?.trim(),
+      )
       .sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0));
 
     if (activeItems.length === 0) {
@@ -1296,7 +1300,13 @@ export default function HomeScreen() {
           .map((it) => Number(it.banner_id)),
       );
 
-    const reservedFeaturedBannerIds = collectReservedBannerIds(["featured_banner"]);
+    const reservedFeaturedBannerIds = collectReservedBannerIds([
+      "featured_banner",
+      "featured_banners",
+      "feature_banner",
+      "feature_banners",
+      "featured-banner",
+    ]);
     const reservedHomeBottomBannerIds = collectReservedBannerIds([
       "home_bottom_banner",
       "home_bottom_carousel",
@@ -1325,9 +1335,12 @@ export default function HomeScreen() {
       alsoLookupAllAppBanners = true,
     ): { banner: T; key: string } | null => {
       if (targetBannerId != null) {
+        const targetIdStr = String(targetBannerId);
         const candidate =
           list.find(
-            (b) => b.id === targetBannerId || b.banner_id === targetBannerId,
+            (b) =>
+              (b.id != null && String(b.id) === targetIdStr) ||
+              (b.banner_id != null && String(b.banner_id) === targetIdStr),
           ) ||
           (alsoLookupAllAppBanners
             ? (findBannerById(targetBannerId) as unknown as T | null)
@@ -1351,7 +1364,7 @@ export default function HomeScreen() {
           hasIds &&
           bId != null &&
           reservedIds.has(Number(bId)) &&
-          Number(bId) !== targetBannerId
+          Number(bId) !== Number(targetBannerId)
         ) {
           continue;
         }
@@ -1429,7 +1442,11 @@ export default function HomeScreen() {
           }
           break;
 
-        case "featured_banner": {
+        case "featured_banner":
+        case "featured_banners":
+        case "feature_banner":
+        case "feature_banners":
+        case "featured-banner": {
           const picked = pickUnusedBanner(
             featureBannersFromApp || [],
             item.banner_id,
@@ -1579,6 +1596,38 @@ export default function HomeScreen() {
             });
           }
           break;
+      }
+    }
+
+    // Safety fallback: Ensure any remaining unused featured banners are shown unless explicitly disabled
+    const isFeaturedExplicitlyDisabled = sectionSequence.some((it) => {
+      const t = it.section_tag?.trim().toLowerCase() ?? "";
+      return (
+        (t === "featured_banner" ||
+          t === "featured_banners" ||
+          t === "feature_banner" ||
+          t === "feature_banners" ||
+          t === "featured-banner") &&
+        Number(it.is_enabled) === 0
+      );
+    });
+    if (!isFeaturedExplicitlyDisabled) {
+      for (let i = 0; i < featureBannersFromApp.length; i++) {
+        const banner = featureBannersFromApp[i];
+        const bKey = getBannerKey(banner, i);
+        if (!bKey || usedFeaturedKeys.has(bKey)) continue;
+        usedFeaturedKeys.add(bKey);
+        const footerIndex = dynamicSections.findIndex((s) => s.type === "footer");
+        const sectionObj = {
+          id: `featured_banner_remaining_${bKey}`,
+          type: "featured_banner",
+          data: banner,
+        };
+        if (footerIndex !== -1) {
+          dynamicSections.splice(footerIndex, 0, sectionObj);
+        } else {
+          dynamicSections.push(sectionObj);
+        }
       }
     }
 

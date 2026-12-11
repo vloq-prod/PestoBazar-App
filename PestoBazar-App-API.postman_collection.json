@@ -1,0 +1,4037 @@
+{
+  "info": {
+    "_postman_id": "pestobazaar-app-api-v1",
+    "name": "PestoBazar App API (v1)",
+    "description": "Complete Postman Collection for /app-api/v1/* routes from routes/app-api.php.\n\nIncludes automatic AppApiMiddleware headers (app-name, app-version, app-code) via collection Pre-request Script.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://pestobazaar.com",
+      "type": "string"
+    },
+    {
+      "key": "app_name",
+      "value": "android",
+      "type": "string"
+    },
+    {
+      "key": "app_version",
+      "value": "1.0.0",
+      "type": "string"
+    },
+    {
+      "key": "app_code",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "visitor_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cart_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "address_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "order_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "variation_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "section_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "notification_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "mobile",
+      "value": "9876543210",
+      "type": "string"
+    },
+    {
+      "key": "b2b_public_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "b2b_tracking_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-inject AppApiMiddleware headers on every request",
+          "pm.request.headers.upsert({ key: \"app-name\", value: pm.collectionVariables.get(\"app_name\") || \"android\" });",
+          "pm.request.headers.upsert({ key: \"app-version\", value: pm.collectionVariables.get(\"app_version\") || \"1.0.0\" });",
+          "pm.request.headers.upsert({ key: \"app-code\", value: pm.collectionVariables.get(\"app_code\") || \"1\" });",
+          "pm.request.headers.upsert({ key: \"X-Platform\", value: (pm.collectionVariables.get(\"app_name\") || \"android\").toUpperCase() });",
+          "const userId = pm.collectionVariables.get(\"user_id\");",
+          "if (userId) {",
+          "    pm.request.headers.upsert({ key: \"User-Id\", value: String(userId) });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CMS & Static Pages",
+      "item": [
+        {
+          "name": "About Us",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/about-us",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "about-us"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Terms and Condition",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/terms-and-condition",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "terms-and-condition"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shipping & Cancellation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/shipping-cancellation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "shipping-cancellation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refund Policy",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/refund-policy",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "refund-policy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Privacy Policy",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/privacy-policy",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "privacy-policy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FAQ",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/faq",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "faq"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Auth & Account",
+      "item": [
+        {
+          "name": "Register / Ensure App Visitor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-visitor",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-visitor"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitor_id\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/verify-user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "verify-user"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{mobile}}\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/send-otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "send-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{mobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/verify-otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "verify-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{mobile}}\",\n  \"otp\": \"123456\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Google Auth Callback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/auth/google/callback",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "auth",
+                "google",
+                "callback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_token\": \"\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Apple Auth Callback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/auth/apple/callback",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "auth",
+                "apple",
+                "callback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity_token\": \"\",\n  \"user\": \"\",\n  \"email\": \"\",\n  \"full_name\": \"\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/delete-account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "delete-account"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User Account (Alias)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/delete-user-account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "delete-user-account"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Images",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/login-img",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "login-img"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Home, Banners & Sections",
+      "item": [
+        {
+          "name": "Get App Banner (Legacy/Fallback)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-banner",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-banner"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All App Banners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-banners",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-banners"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get App Pop-Up Banner",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-pop-up-banner",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-pop-up-banner"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get App Main Banner",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-main-banner",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-main-banner"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get App Header Banner",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-header-banner",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-header-banner"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Home Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-home-product?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-home-product"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Home Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-home-category?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-home-category"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get App Menu Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-menu-categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-menu-categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Home Deals of the Day",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-home-deals-of-the-day?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-home-deals-of-the-day"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Home Featured Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-home-featured-day?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-home-featured-day"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Deals of the Day Listing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/deals-of-the-day?page_no=1&page_size=16",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "deals-of-the-day"
+              ],
+              "query": [
+                {
+                  "key": "page_no",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "16"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Branches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-branches",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-branches"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Testimonials",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-testimonial",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-testimonial"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get USP / Services",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-usp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-usp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Home Text",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/home-text",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "home-text"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Mobile Homepage Section Sequence",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-mobile-homepage-section-sequence",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-mobile-homepage-section-sequence"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Section",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-custom-section",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-custom-section"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Product Sections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-custom-product-sections?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-custom-product-sections"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Section Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/custom-sections/{{section_id}}/items",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "custom-sections",
+                "{{section_id}}",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Section Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/custom-sections/{{section_id}}/products?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "custom-sections",
+                "{{section_id}}",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Category Section",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-custom-category-section",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-custom-category-section"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Category Sections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-custom-category-sections?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-custom-category-sections"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Custom Section Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/custom-category-sections/{{section_id}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "custom-category-sections",
+                "{{section_id}}",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Catalog, Products, Search & DIY",
+      "item": [
+        {
+          "name": "Product Listing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/listing?page_no=1&page_size=16&user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "listing"
+              ],
+              "query": [
+                {
+                  "key": "page_no",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "16"
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DIY Listing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/diy-listing?page_no=1&page_size=16&user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "diy-listing"
+              ],
+              "query": [
+                {
+                  "key": "page_no",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "16"
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Supports both GET and POST"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Filters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-filter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-filter"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/search?search=mosquito&user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "mosquito"
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Product Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/product-details?slug=product-slug&user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "product-details"
+              ],
+              "query": [
+                {
+                  "key": "slug",
+                  "value": "product-slug"
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Product Comparisons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/product-comparisons/{{variation_id}}?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "product-comparisons",
+                "{{variation_id}}"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Product Reviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/product-reviews?product_id={{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "product-reviews"
+              ],
+              "query": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Estimated Delivery",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-estimated-delivery?pincode=395007&product_id={{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-estimated-delivery"
+              ],
+              "query": [
+                {
+                  "key": "pincode",
+                  "value": "395007"
+                },
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Also Bought / Viewed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-customer-also-bought?product_id={{product_id}}&user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-customer-also-bought"
+              ],
+              "query": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tagged Products by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-tagged-products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-tagged-products",
+                "{{product_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tagged Products (Query)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-tagged-products?product_id={{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-tagged-products"
+              ],
+              "query": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Available Free Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/products/{{variation_id}}/free-products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "products",
+                "{{variation_id}}",
+                "free-products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Recently Viewed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/save-recently-viewed",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "save-recently-viewed"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"product_id\": \"{{product_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recently Viewed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-recently-viewed?visitor_id={{visitor_id}}&user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-recently-viewed"
+              ],
+              "query": [
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Rating",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "rating"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"product_id\": \"{{product_id}}\",\n  \"rating\": 5,\n  \"review\": \"Great product\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Wishlist",
+      "item": [
+        {
+          "name": "Add to Wishlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/wishlist",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "wishlist"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"product_id\": \"{{product_id}}\",\n  \"variation_id\": \"{{variation_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove from Wishlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/remove-from-wishlist",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "remove-from-wishlist"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"product_id\": \"{{product_id}}\",\n  \"variation_id\": \"{{variation_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Wishlist Count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-wishlist-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-wishlist-count"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Wishlist Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-wishlist-data",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-wishlist-data"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Wishlist Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-user-wishlist-data",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-user-wishlist-data"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Cart & Promo Codes",
+      "item": [
+        {
+          "name": "Add to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/add-to-cart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "add-to-cart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"product_id\": \"{{product_id}}\",\n  \"variation_id\": \"{{variation_id}}\",\n  \"qty\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Cart Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/cart-count?user_id={{user_id}}&visitor_id={{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "cart-count"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Load Cart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/cart?user_id={{user_id}}&visitor_id={{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "cart"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Load Quick Cart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/quick-cart?user_id={{user_id}}&visitor_id={{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "quick-cart"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove from Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/remove",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "remove"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"cart_id\": \"{{cart_id}}\",\n  \"variation_id\": \"{{variation_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Cart Quantity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-cart-quantity?user_id={{user_id}}&visitor_id={{visitor_id}}&variation_id={{variation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-cart-quantity"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                },
+                {
+                  "key": "variation_id",
+                  "value": "{{variation_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Apply Promo Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/apply-promo-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "apply-promo-code"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"cart_id\": \"{{cart_id}}\",\n  \"promo_code\": \"SAVE10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Promo Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/remove-promo-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "remove-promo-code"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"cart_id\": \"{{cart_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Applicable Promo Codes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/applicable-promo-codes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "applicable-promo-codes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"cart_id\": \"{{cart_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Promo Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/validate-promo-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "validate-promo-code"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"promo_code\": \"SAVE10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Address, Checkout & Payment",
+      "item": [
+        {
+          "name": "Get Addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-address?user_id={{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-address"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Address",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/get-single-address?user_id={{user_id}}&address_id={{address_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "get-single-address"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "address_id",
+                  "value": "{{address_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/save-address",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "save-address"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"name\": \"John Doe\",\n  \"mobile\": \"{{mobile}}\",\n  \"address\": \"123 Street\",\n  \"city\": \"Surat\",\n  \"state\": \"Gujarat\",\n  \"pincode\": \"395007\",\n  \"address_type\": \"delivery\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/remove-address",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "remove-address"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"address_id\": \"{{address_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout Summary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Shipping",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/shipping",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "shipping"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"cart_id\": \"{{cart_id}}\",\n  \"address_id\": \"{{address_id}}\",\n  \"payment_mode\": \"online\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/validate-cart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "validate-cart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"cart_id\": \"{{cart_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Pincode",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/validate-pincode",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "validate-pincode"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pincode\": \"395007\",\n  \"cart_id\": \"{{cart_id}}\",\n  \"payment_method\": \"online\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Initiate Order (Razorpay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/initiate-order",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "initiate-order"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"cart_id\": \"{{cart_id}}\",\n  \"address_id\": \"{{address_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Success (Razorpay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/payment-success",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "payment-success"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cart_id\": \"{{cart_id}}\",\n  \"razorpay_payment_id\": \"pay_xxx\",\n  \"razorpay_order_id\": \"order_xxx\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "COD Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/cod-success",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "cod-success"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cart_id\": \"{{cart_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Orders, Cancellations & Returns",
+      "item": [
+        {
+          "name": "User Order History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/user-order-history/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "user-order-history",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View Order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/view-order/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "view-order",
+                "{{order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Order Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/order-detail/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "order-detail",
+                "{{order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/cancel-order",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "cancel-order"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"reason\": \"Ordered by mistake\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Reasons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/cancel-reason",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "cancel-reason"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return Reasons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/return-reason",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "return-reason"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Return Image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/save-return-image",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "save-return-image"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Return Video",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/upload-return-video",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "upload-return-video"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "video",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/return-product",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "return-product"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"reason\": \"Damaged item\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Return",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/reject-return",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "reject-return"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"return_id\": \"1\",\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return Refund List",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/return-refund-list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "return-refund-list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "All Return Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/all-return-orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "all-return-orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View Customer Return Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/view-customer-return-orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "view-customer-return-orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User Return History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/user-return-history/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "user-return-history",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. B2B Registration & Profile",
+      "item": [
+        {
+          "name": "B2B Save Basic Details (Step 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-save-basic-details",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-save-basic-details"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"name\": \"Test User\",\n  \"mobile\": \"{{mobile}}\",\n  \"email\": \"b2b@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Verify OTP (Step 1.2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-verify-otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-verify-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_id\": \"{{b2b_public_id}}\",\n  \"mobile\": \"{{mobile}}\",\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Resend OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-resend-otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-resend-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_id\": \"{{b2b_public_id}}\",\n  \"mobile\": \"{{mobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Save Business Details (Step 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-save-business-details",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-save-business-details"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_id\": \"{{b2b_public_id}}\",\n  \"tracking_token\": \"{{b2b_tracking_token}}\",\n  \"business_name\": \"Test Traders\",\n  \"gst_number\": \"24AAAAA0000A1Z5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Validate Referral Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-validate-referral-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-validate-referral-code"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"referral_code\": \"REF123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Verify GST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-verify-gst",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-verify-gst"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gst_number\": \"24AAAAA0000A1Z5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Save Address Details (Step 3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-save-address-details",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-save-address-details"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_id\": \"{{b2b_public_id}}\",\n  \"tracking_token\": \"{{b2b_tracking_token}}\",\n  \"address\": \"123 Market\",\n  \"city\": \"Surat\",\n  \"state\": \"Gujarat\",\n  \"pincode\": \"395007\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Save KYC Details (Step 4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-save-kyc-details",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-save-kyc-details"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "public_id",
+                  "value": "{{b2b_public_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "tracking_token",
+                  "value": "{{b2b_tracking_token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "gst_certificate",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Submit KYC Details (Step 5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-submit-kyc-details",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-submit-kyc-details"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"public_id\": \"{{b2b_public_id}}\",\n  \"tracking_token\": \"{{b2b_tracking_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Registration Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-registration-details?user_id={{user_id}}&mobile={{mobile}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-registration-details"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "mobile",
+                  "value": "{{mobile}}"
+                }
+              ]
+            },
+            "description": "Supports GET and POST"
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Master Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/b2b-master-data",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "b2b-master-data"
+              ]
+            },
+            "description": "Supports GET and POST"
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Application Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-b2b/application/status?user_id={{user_id}}&mobile={{mobile}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-b2b",
+                "application",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "mobile",
+                  "value": "{{mobile}}"
+                }
+              ]
+            },
+            "description": "Supports GET and POST"
+          },
+          "response": []
+        },
+        {
+          "name": "B2B Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/app-b2b/profile?user_id={{user_id}}&mobile={{mobile}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "app-b2b",
+                "profile"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "mobile",
+                  "value": "{{mobile}}"
+                }
+              ]
+            },
+            "description": "Supports GET and POST"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Notifications, Device, Enquiry & Utils",
+      "item": [
+        {
+          "name": "Register Device Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/device-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "device-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\",\n  \"device_token\": \"fcm_token_here\",\n  \"platform\": \"android\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/notifications?user_id={{user_id}}&visitor_id={{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unread Notification Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/notifications/unread-count?user_id={{user_id}}&visitor_id={{visitor_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "notifications",
+                "unread-count"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}"
+                },
+                {
+                  "key": "visitor_id",
+                  "value": "{{visitor_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/notifications/read-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "notifications",
+                "read-all"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/notifications/{{notification_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "notifications",
+                "{{notification_id}}",
+                "read"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"visitor_id\": \"{{visitor_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Enquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/bulk-enquiry",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "bulk-enquiry"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"mobile\": \"{{mobile}}\",\n  \"email\": \"john@example.com\",\n  \"message\": \"Need bulk quote\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request Call Back",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/request-call-back",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "request-call-back"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"mobile\": \"{{mobile}}\",\n  \"user_id\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check App Update",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/check-update?platform=android&version=1.0.0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "check-update"
+              ],
+              "query": [
+                {
+                  "key": "platform",
+                  "value": "android"
+                },
+                {
+                  "key": "version",
+                  "value": "1.0.0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Clear App Cache",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/app-api/v1/clear-app-cache",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "app-api",
+                "v1",
+                "clear-app-cache"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -52,9 +52,9 @@ export default function FeatureBanner({ item, loading, onPress }: Props) {
   if (!item) return null;
 
   const imageUri =
-    item.mobile_banner_url ||
     getBannerImageUrl(item) ||
     item.s3_image_url ||
+    item.mobile_banner_url ||
     item.s3_image_path;
   if (!imageUri) return null;
 

@@ -644,10 +644,15 @@ export default function Checkout() {
     String(cart?.is_b2b).toLowerCase() === "true" ||
     Boolean(cart?.b2b_cart_discount);
 
+  const items: any[] = data?.data?.cart_details || [];
   // CRITICAL: User is B2B ONLY IF their application is officially APPROVED!
   // If application is Pending, Under Review, or Not Approved, treat as regular B2C retail user.
   const isB2BUser = !isB2BPendingOrUnapproved && (isB2BApproved && cartHasB2B);
-  const items: any[] = data?.data?.cart_details || [];
+  const isB2BCartOrUser =
+    !isB2BPendingOrUnapproved &&
+    (isB2BApproved ||
+      cartHasB2B ||
+      items.some((it) => String(it?.is_b2b_user || "").toLowerCase() === "yes"));
   const freeProducts: any[] = data?.data?.free_products || [];
   const cartId = data?.data?.cart_app?.cart_id;
   const razorpayKey =
@@ -672,13 +677,13 @@ export default function Checkout() {
     shippingCart?.shipping_charge ?? cart?.shipping_charge ?? 0,
   );
   const gstAmount = cart?.gst_amount ?? "";
-  const isCod = !isB2BUser && paymentMethod === "cod";
+  const isCod = !isB2BCartOrUser && paymentMethod === "cod";
 
   useEffect(() => {
-    if (isB2BUser && paymentMethod !== "online") {
+    if (isB2BCartOrUser && paymentMethod !== "online") {
       setPaymentMethod("online");
     }
-  }, [isB2BUser, paymentMethod]);
+  }, [isB2BCartOrUser, paymentMethod]);
 
   const codCharge = Number(cart?.cod_charges ?? 0);
 
@@ -726,7 +731,7 @@ export default function Checkout() {
       user_id: userId,
       cart_id: cartId,
       address_id: effectiveAddressId,
-      payment_mode: paymentMethod === "cod" ? "cod" : "online",
+      payment_mode: isCod ? "cod" : "online",
     });
   }, [effectiveAddressId, cartId, userId, visitorId, paymentMethod]);
 
@@ -1217,7 +1222,7 @@ export default function Checkout() {
             </TouchableOpacity>
 
             {/* ── Separator Line & Cash on Delivery Option (Hidden for B2B) ── */}
-            {!isB2BUser && (
+            {!isB2BCartOrUser && (
               <>
                 <View style={{ height: 1, backgroundColor: colors.border }} />
 
