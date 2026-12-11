@@ -197,8 +197,10 @@ export default function Checkout() {
     useCodSuccess();
   const { mutate: initiateOrderMutate, isPending: isInitiatingOrder } =
     useInitiateOrder();
-  const { mutate: paymentSuccessMutate, isPending: isPaymentSuccessPending } =
-    usePaymentSuccess();
+  const {
+    mutateAsync: paymentSuccessMutateAsync,
+    isPending: isPaymentSuccessPending,
+  } = usePaymentSuccess();
 
   // ── Address state ──────────────────────────────────────────────────────────
   const [selectedBillingId, setSelectedBillingId] = useState<number | null>(
@@ -458,8 +460,13 @@ export default function Checkout() {
                       .then((paymentRes: any) => {
                         console.log("🎉 [Checkout] Razorpay Payment Success from SDK:", paymentRes);
 
-                        // Step 5: Inform Backend about Success
+                        // Step 5: Inform Backend about Success.
+                        // Money has already been taken at this point, so this step must not
+                        // depend on mutate() callbacks (dropped if the screen re-renders or
+                        // unmounts while Razorpay/UPI is in front) and must not be strict about
+                        // the shape of `status`.
                         const successPayload = {
+                          cart_id: String(cartId ?? ""),
                           razorpay_order_id: paymentRes.razorpay_order_id,
                           razorpay_payment_id: paymentRes.razorpay_payment_id,
                           razorpay_signature: paymentRes.razorpay_signature,
@@ -467,23 +474,26 @@ export default function Checkout() {
 
                         console.log("📤 [Checkout] Step 5: Verifying Payment with backend:", successPayload);
 
-                        paymentSuccessMutate(successPayload, {
-                          onSuccess: (res) => {
-                            if (!res || res.status !== 1) {
-                              console.warn("⚠️ [Checkout] Backend Payment Verification returned status !== 1:", res);
+                        paymentSuccessMutateAsync(successPayload)
+                          .then((res) => {
+                            const verified =
+                              String(res?.status) === "1" ||
+                              (res?.status as unknown) === true;
+                            if (!verified) {
+                              console.warn("⚠️ [Checkout] Backend Payment Verification returned non-success:", res);
                               showToast(
                                 res?.message ||
-                                  "Payment recorded but verification failed. Please contact support.",
+                                  "Payment received but order confirmation is pending. Please check My Orders or contact support.",
                                 "warning",
                               );
                               return;
                             }
                             console.log("🎉 [Checkout] Backend Payment Verification Success:", res);
-                            showToast("Payment Successful!", "success");
                             clearCart();
                             queryClient.invalidateQueries({ queryKey: ["cart"] });
                             queryClient.invalidateQueries({ queryKey: ["cart-count"] });
                             queryClient.invalidateQueries({ queryKey: ["cart-quantity"] });
+                            showToast("Payment successful! Your order is confirmed.", "success");
                             if (router.canDismiss()) {
                               router.dismissAll();
                             }
@@ -491,8 +501,8 @@ export default function Checkout() {
                               pathname: "/ordersuccess",
                               params: {
                                 order_id:
-                                  res.order_id ||
-                                  res.data?.order_id ||
+                                  res?.order_id ||
+                                  res?.data?.order_id ||
                                   initRes.data?.orderId,
                                 amount: String(amountToPay),
                                 subtotal: String(cart?.cart_amount || 0),
@@ -502,18 +512,22 @@ export default function Checkout() {
                                 payment_method: "Online",
                               },
                             });
-                          },
-                          onError: (err) => {
-                            console.error("❌ [Checkout] Payment verification error:", err);
+                          })
+                          .catch((err: any) => {
+                            console.error("❌ [Checkout] Payment verification error:", {
+                              status: err?.response?.status,
+                              data: err?.response?.data,
+                              message: err?.message,
+                            });
                             showToast(
-                              "Payment recorded but verification failed. Please contact support.",
+                              err?.response?.data?.message ||
+                                "Payment received but order confirmation is pending. Please check My Orders or contact support.",
                               "warning",
                             );
-                          },
-                          onSettled: () => {
+                          })
+                          .finally(() => {
                             setIsRazorpayOpen(false);
-                          },
-                        });
+                          });
                       })
                       .catch((error: any) => {
                         setIsRazorpayOpen(false);
@@ -644,7 +658,12 @@ export default function Checkout() {
     cart?.is_b2b === "Yes" ||
     String(cart?.is_b2b) === "1" ||
     String(cart?.is_b2b).toLowerCase() === "true" ||
-    Boolean(cart?.b2b_cart_discount);
+    // Retail carts get `b2b_cart_discount: []`, and Boolean([]) is true, which used to
+    // hide COD for every normal user. Only a filled-in discount object means B2B.
+    (typeof cart?.b2b_cart_discount === "object" &&
+      cart?.b2b_cart_discount !== null &&
+      !Array.isArray(cart?.b2b_cart_discount) &&
+      Object.keys(cart.b2b_cart_discount).length > 0);
 
   const items: any[] = data?.data?.cart_details || [];
   // CRITICAL: User is B2B ONLY IF their application is officially APPROVED!

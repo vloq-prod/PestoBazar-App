@@ -444,6 +444,8 @@ export type UserOrderHistoryResponse = ApiResponse<UserOrderHistoryData>;
 // ======================================================
 
 export interface PaymentSuccessRequest {
+  /** Documented in the API's Postman collection; the backend uses it to close the cart. */
+  cart_id?: string;
   razorpay_signature: string;
   razorpay_payment_id: string;
   razorpay_order_id: string;

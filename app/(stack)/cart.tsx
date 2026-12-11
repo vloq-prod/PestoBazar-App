@@ -151,8 +151,14 @@ export default function CartScreen() {
   const items = cartData?.data?.cart_details;
   const freeProducts = cartData?.data?.free_products;
 
+  // Wait for any refetch to finish: right after an add-to-cart the cached cart can
+  // still be the old empty one, and redirecting on it bounced "View Cart" to home.
   const isCartEmpty = Boolean(
-    !isLoading && !error && cartData && (!items || items.length === 0),
+    !isLoading &&
+      !isCartFetching &&
+      !error &&
+      cartData &&
+      (!items || items.length === 0),
   );
 
   // Only redirect while the cart itself is on screen. This screen can stay mounted
@@ -226,6 +232,17 @@ export default function CartScreen() {
       ? b2bDiscountAmount + couponDiscountAmount + itemSavings
       : couponDiscountAmount + itemSavings;
 
+  // Shipping is only known once checkout has an address. Before that the API sends 0,
+  // and the cart shows no Shipping row at all (no "FREE", no "₹0"). After a trip to
+  // checkout the API includes shipping in the totals, and the row appears with it.
+  const cartShippingAmount = (() => {
+    const raw =
+      isB2BUser && orderSummary
+        ? orderSummary.shipping
+        : cartTotal?.shipping_charge;
+    const num = parseFloat(String(raw ?? 0).replace(/[^\d.]/g, ""));
+    return isNaN(num) ? 0 : num;
+  })();
   const finalPayableAmount =
     isB2BUser && orderSummary
       ? parseFloat(String(orderSummary.final_amount || 0))
@@ -407,6 +424,10 @@ export default function CartScreen() {
     return null;
   }
 
+  // Stale empty cache while a refetch is in flight: show skeletons, not "cart is empty".
+  const showCartSkeleton =
+    isLoading || (isCartFetching && !(items && items.length > 0));
+
   return (
     <SafeAreaView
       style={[styles.root, { backgroundColor: colors.background }]}
@@ -416,7 +437,7 @@ export default function CartScreen() {
 
       <AppNavbar title="Cart Item" showBack count={items?.length} />
 
-      {isLoading || (items && items.length > 0) || error ? (
+      {showCartSkeleton || (items && items.length > 0) || error ? (
         <ScrollView
           ref={scrollViewRef}
           style={[styles.content, { backgroundColor: colors.backgroundgray }]}
@@ -434,7 +455,7 @@ export default function CartScreen() {
             ) : null}
 
             {/* Cart Product List Section */}
-            {isLoading ? (
+            {showCartSkeleton ? (
               <View style={{ gap: spacing(12) }}>
                 {[1, 2, 3, 4, 5].map((_, i) => (
                   <CartItemSkeleton key={i} />
@@ -1060,36 +1081,18 @@ export default function CartScreen() {
                     </View>
                   )}
 
-                  {/* Shipping Row */}
-                  <View style={styles.summaryRow}>
-                    <Text
-                      style={{
-                        fontFamily: "Poppins_500Medium",
-                        fontSize: font(12.5),
-                        color: colors.textSecondary,
-                      }}
-                    >
-                      Shipping
-                    </Text>
-                    {(() => {
-                      const raw =
-                        isB2BUser && orderSummary
-                          ? orderSummary.shipping
-                          : cartTotal?.shipping_charge;
-                      if (String(raw ?? "").toLowerCase() === "free") return true;
-                      // Values arrive as 0, "0", "0.00" or "₹ 0", so compare the number.
-                      return !(parseFloat(String(raw ?? 0).replace(/[^\d.]/g, "")) > 0);
-                    })() ? (
+                  {/* Shipping Row: only once checkout has worked out a charge */}
+                  {cartShippingAmount > 0 && (
+                    <View style={styles.summaryRow}>
                       <Text
                         style={{
-                          fontFamily: "Poppins_700Bold",
+                          fontFamily: "Poppins_500Medium",
                           fontSize: font(12.5),
-                          color: "#10B981", // Green for FREE
+                          color: colors.textSecondary,
                         }}
                       >
-                        FREE
+                        Shipping
                       </Text>
-                    ) : (
                       <Text
                         style={{
                           fontFamily: "Poppins_600SemiBold",
@@ -1097,15 +1100,10 @@ export default function CartScreen() {
                           color: colors.text,
                         }}
                       >
-                        +{" "}
-                        {cleanPrice(
-                          isB2BUser && orderSummary
-                            ? orderSummary.shipping
-                            : cartTotal?.shipping_charge,
-                        )}
+                        + {cleanPrice(cartShippingAmount)}
                       </Text>
-                    )}
-                  </View>
+                    </View>
+                  )}
 
                   {/* COD Charges Row */}
                   {parseFloat(String(cartTotal?.cod_charges || 0)) > 0 && (
