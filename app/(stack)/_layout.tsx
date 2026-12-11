@@ -25,6 +25,10 @@ export default function StackLayout() {
       <Stack.Screen name="returndetails/[id]" />
       <Stack.Screen name="returnproducts/[id]" />
       <Stack.Screen name="product-comparison/[variationId]" />
+      <Stack.Screen
+        name="products/[slug]"
+        options={{ gestureEnabled: false }}
+      />
 
       <Stack.Screen name="category/[slug]" />
       <Stack.Screen name="faq" />

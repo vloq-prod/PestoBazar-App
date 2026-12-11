@@ -8,6 +8,7 @@ import { useResponsive } from "../../utils/useResponsive";
 import { CartItem as CartItemType } from "../../types/cart.types";
 import { useRouter } from "expo-router";
 import { triggerHaptic } from "../../utils/haptics";
+import { getCartItemMaxQty } from "../../utils/productHelpers";
 
 interface Props {
   item: CartItemType;
@@ -34,7 +35,8 @@ const CartItem = ({
   const [inputQty, setInputQty] = useState(String(item.qty));
 
   const qty = item.qty;
-  const isIncreaseDisabled = isUpdating || qty >= item.stock;
+  const maxQty = getCartItemMaxQty(item);
+  const isIncreaseDisabled = isUpdating || qty >= maxQty;
   const imageSize = spacing(60);
 
   useEffect(() => {
@@ -257,8 +259,8 @@ const CartItem = ({
                     if (isUpdating || inputQty === String(item.qty)) return;
                     let newQty = Number(inputQty);
                     if (!newQty || newQty < 1) newQty = 1;
-                    if (newQty > item.stock) {
-                      newQty = Math.max(1, item.stock);
+                    if (newQty > maxQty) {
+                      newQty = Math.max(1, maxQty);
                     }
                     setInputQty(String(newQty));
                     if (newQty !== item.qty) onChangeQty(item, newQty);

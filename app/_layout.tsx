@@ -49,6 +49,7 @@ function RootLayoutNav() {
 
   const router = useRouter();
   const segments = useSegments();
+  const isProductScreen = segments.join("/") === "(stack)/products/[slug]";
   const lastTrackedScreenRef = useRef<string | null>(null);
 
   // 📊 Centralized Screen Tracking (for key business journeys only)
@@ -154,7 +155,10 @@ function RootLayoutNav() {
           }}
         >
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(stack)" />
+          <Stack.Screen
+            name="(stack)"
+            options={{ gestureEnabled: !isProductScreen }}
+          />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="welcome" />
         </Stack>

@@ -10,7 +10,7 @@ export interface WishlistIdentityParams {
 }
 
 /**
- * Request payload for adding / toggling a product in the wishlist.
+ * Request payload for adding a product to the wishlist.
  */
 export interface AddToWishlistRequest extends WishlistIdentityParams {
   product_id: number;
@@ -24,7 +24,7 @@ export interface RemoveFromWishlistRequest extends WishlistIdentityParams {
 }
 
 /**
- * Response data for Add/Toggle and Remove wishlist endpoints.
+ * Response data for the add and remove wishlist endpoints.
  */
 export interface WishlistToggleData {
   is_wishlisted: boolean;

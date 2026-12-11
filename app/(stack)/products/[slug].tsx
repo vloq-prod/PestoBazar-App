@@ -66,7 +66,10 @@ import { useAppVisitorStore } from "../../../src/store/auth";
 import { useResponsive } from "../../../src/utils/useResponsive";
 import { cleanProductDescriptionHtml } from "../../../src/utils/productHelpers";
 import { trackProductView, trackAddToCart } from "../../../src/lib/analytics";
-import type { ProductVariation } from "../../../src/types/productdetails.types";
+import type {
+  ImportInfo,
+  ProductVariation,
+} from "../../../src/types/productdetails.types";
 import type {
   ActiveCoupon,
   FreeRewardProduct,
@@ -137,6 +140,44 @@ const FilledWavyDivider = ({
       </Svg>
     </View>
   );
+};
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+// Turns the API's import_info into one more accordion entry; null when the API sends nothing usable.
+const buildSellerInfoItem = (info?: Partial<ImportInfo> | null) => {
+  const field = (value?: string | null) => (value ?? "").trim();
+  const name = field(info?.name);
+  const address = field(info?.address);
+  const contact = field(info?.contact_no);
+  const country = field(info?.country_name);
+
+  const rows: string[] = [];
+  const addRow = (label: string, valueHtml: string) =>
+    rows.push(`<p><strong>${label}:</strong><br/>${valueHtml}</p>`);
+
+  if (name) addRow("Name", escapeHtml(name));
+  if (address) addRow("Address", escapeHtml(address));
+  if (contact) {
+    const tel = contact.replace(/[^\d+]/g, "");
+    addRow(
+      "Contact",
+      tel ? `<a href="tel:${tel}">${escapeHtml(contact)}</a>` : escapeHtml(contact)
+    );
+  }
+  if (country) addRow("Country of Origin", escapeHtml(country));
+
+  if (rows.length === 0) return null;
+  return {
+    id: -1,
+    drop_name: "Manufacturing & seller information",
+    drop_description: rows.join(""),
+  };
 };
 
 const ProductDetails = () => {
@@ -323,10 +364,14 @@ const ProductDetails = () => {
   );
 
   const productImages = data?.images ?? [];
-  const descriptionUi = data?.descriptions ?? [];
+  const sellerInfoItem = buildSellerInfoItem(data?.importInfo);
+  const descriptionUi = sellerInfoItem
+    ? [...(data?.descriptions ?? []), sellerInfoItem]
+    : data?.descriptions ?? [];
   const variationmaster = data?.variationmaster;
   const selectedVariation = data?.variation;
   const realProductId = selectedVariation?.id ?? variationmaster?.[0]?.id;
+  const reviewProductId = Number(realProductId ?? productInfo?.id);
   const comparisonVariationId =
     realProductId ?? variationId ?? (id ? Number(id) : 0);
   const {
@@ -510,8 +555,9 @@ const ProductDetails = () => {
 
   const discountPercentage =
     mrpPrice > 0 && sellingPrice > 0 && mrpPrice > sellingPrice
-      ? Math.round(((mrpPrice - sellingPrice) / mrpPrice) * 100)
+      ? Number((((mrpPrice - sellingPrice) / mrpPrice) * 100).toFixed(2))
       : 0;
+  const discountColor = isDark ? colors.secondaryMuted : colors.secondaryDark;
 
   const resolvedProductName =
     typeof product_name === "string" && product_name.trim().length > 0
@@ -1008,6 +1054,8 @@ const ProductDetails = () => {
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
+                flexWrap: "wrap",
+                gap: spacing(6),
               }}
             >
               {hasRating && (
@@ -1053,24 +1101,37 @@ const ProductDetails = () => {
 
               {discountPercentage > 0 && (
                 <View
+                  accessible
+                  accessibilityLabel={`${discountPercentage} percent off`}
                   style={{
-                    borderWidth: 0.5,
-                    borderRadius: spacing(20),
-                    borderColor: colors.error + "80",
-                    backgroundColor: colors.error + "12",
-                    paddingVertical: spacing(3),
-                    paddingHorizontal: spacing(10),
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: spacing(5),
+                    marginLeft: "auto",
+                    borderWidth: 1,
+                    borderRadius: spacing(24),
+                    borderColor: discountColor + "26",
+                    backgroundColor: discountColor + "12",
+                    paddingVertical: spacing(5),
+                    paddingHorizontal: spacing(9),
                   }}
                 >
+                  <BadgePercent
+                    size={font(13)}
+                    color={discountColor}
+                    strokeWidth={2}
+                  />
                   <Text
                     style={{
                       fontSize: font(12),
-                      fontFamily: "Poppins_600SemiBold",
-                      color: colors.error,
+                      fontFamily: "Poppins_700Bold",
+                      fontVariant: ["tabular-nums"],
+                      color: discountColor,
                       includeFontPadding: false,
                     }}
                   >
-                    {discountPercentage}% off
+                    {discountPercentage}%
+                    <Text style={{ fontFamily: "Poppins_500Medium" }}> off</Text>
                   </Text>
                 </View>
               )}
@@ -1880,9 +1941,9 @@ const ProductDetails = () => {
         )}
 
         {/* ── Reviews ── */}
-        {(productInfo?.id !== undefined || realProductId !== undefined) && (
+        {reviewProductId > 0 && (
           <View onLayout={handleReviewSectionLayout}>
-            <ReviewSection product_id={Number(productInfo?.id ?? realProductId)} />
+            <ReviewSection product_id={reviewProductId} />
           </View>
         )}
       </Animated.ScrollView>

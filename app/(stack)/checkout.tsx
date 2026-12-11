@@ -357,10 +357,9 @@ export default function Checkout() {
                       queryClient.invalidateQueries({ queryKey: ["cart"] });
                       queryClient.invalidateQueries({ queryKey: ["cart-count"] });
                       queryClient.invalidateQueries({ queryKey: ["cart-quantity"] });
-                      showToast(
-                        res.message || "Order placed successfully!",
-                        "success",
-                      );
+                      // Don't echo the backend message here: cod-success can word it as a payment,
+                      // but nothing has been paid yet for a COD order.
+                      showToast("Order confirmed! Pay on delivery.", "success");
                       if (router.canDismiss()) {
                         router.dismissAll();
                       }
@@ -614,8 +613,11 @@ export default function Checkout() {
   // ── All derived data ─────────────────────────────────────────────────────
   const cart = data?.data?.cart_app;
   const shippingCart = shippingData?.data?.cart;
+  // The shipping API returns order_summary next to `cart` (data.order_summary), not inside it.
   const orderSummary =
-    shippingCart?.order_summary || data?.data?.order_summary;
+    shippingData?.data?.order_summary ||
+    shippingCart?.order_summary ||
+    data?.data?.order_summary;
 
   // ── B2B Status Validation (Pending applications must NOT receive B2B pricing) ──
   const { data: b2bStatusData } = useB2BApplicationStatus();

@@ -9,13 +9,17 @@ import {
   DimensionValue,
 } from "react-native";
 import { Image } from "expo-image";
-import { Plus, Minus, StarIcon } from "lucide-react-native";
+import { Plus, Minus, Trash2, StarIcon } from "lucide-react-native";
 import { useTheme } from "../../theme";
 import { useResponsive } from "../../utils/useResponsive";
 import { ProductItem } from "../../types/home.types";
 import { useRouter } from "expo-router";
 import { useAppVisitorStore } from "../../store/auth";
-import { useAddToCart, useProductQuantity } from "../../hooks/cartHooks";
+import {
+  useAddToCart,
+  useProductQuantity,
+  useRemoveProductFromCart,
+} from "../../hooks/cartHooks";
 import { trackAddToCart } from "../../lib/analytics";
 import WishlistButton from "./WishlistButton";
 import { triggerHaptic } from "../../utils/haptics";
@@ -45,7 +49,9 @@ export default function ItemCard({
   const { font, spacing } = useResponsive();
   const router = useRouter();
   const { visitorId, userId } = useAppVisitorStore((s) => s);
-  const { addToCart, loading } = useAddToCart();
+  const { addToCart, loading: adding } = useAddToCart();
+  const { removeProduct, removing } = useRemoveProductFromCart();
+  const loading = adding || removing;
 
   const qty = useProductQuantity(item.id);
   const [inputVal, setInputVal] = useState("1");
@@ -122,7 +128,12 @@ export default function ItemCard({
 
   const handleDecrement = (e: any) => {
     e.stopPropagation();
-    const nextQty = qty <= 1 ? 0 : qty - 1;
+    if (qty <= 1) {
+      removeProduct(item.id);
+      onAddToCart?.(item, 0);
+      return;
+    }
+    const nextQty = qty - 1;
     addToCart({
       user_id: userId ?? 0,
       visitor_id: visitorId,
@@ -335,7 +346,11 @@ export default function ItemCard({
                   }}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
                 >
-                  <Minus size={spacing(12)} color={colors.primary} strokeWidth={2.5} />
+                  {qty <= 1 ? (
+                    <Trash2 size={spacing(12)} color={colors.error} strokeWidth={2.2} />
+                  ) : (
+                    <Minus size={spacing(12)} color={colors.primary} strokeWidth={2.5} />
+                  )}
                 </TouchableOpacity>
 
                 {/* Qty input */}

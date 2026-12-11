@@ -23,7 +23,7 @@ const buildIdentityPayload = (params: WishlistIdentityParams) => {
 };
 
 /**
- * Add / Toggle a product in user wishlist.
+ * Add a product to the wishlist.
  * Route: POST /app-api/v1/wishlist
  */
 export const addToWishlist = async (

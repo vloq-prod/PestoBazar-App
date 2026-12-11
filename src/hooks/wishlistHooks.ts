@@ -1,6 +1,6 @@
 // src/hooks/wishlistHooks.ts
 
-import React, { useMemo, useCallback, useRef } from "react";
+import React, { useMemo, useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addToWishlist,
@@ -183,7 +183,7 @@ export const useUserWishlist = (params?: WishlistIdentityParams) => {
 };
 
 /**
- * Mutation hook: Add / Toggle product in wishlist
+ * Mutation hook: Add product to wishlist
  * Route: POST /app-api/v1/wishlist
  */
 export const useAddToWishlist = () => {
@@ -193,7 +193,7 @@ export const useAddToWishlist = () => {
   return useMutation<WishlistToggleResponse, Error, AddToWishlistRequest>({
     mutationFn: async (payload: AddToWishlistRequest) => {
       const data = await addToWishlist(payload);
-      if (data.status === 0) {
+      if (String(data.status) === "0") {
         throw new Error(data.message || "Failed to update wishlist");
       }
       return data;
@@ -245,7 +245,7 @@ export const useRemoveFromWishlist = () => {
   return useMutation<WishlistToggleResponse, Error, RemoveFromWishlistRequest>({
     mutationFn: async (payload: RemoveFromWishlistRequest) => {
       const data = await removeFromWishlist(payload);
-      if (data.status === 0 || (data as any).status === "0") {
+      if (String(data.status) === "0") {
         throw new Error(data.message || "Failed to remove from wishlist");
       }
       return data;
@@ -254,15 +254,9 @@ export const useRemoveFromWishlist = () => {
       const userId = variables.user_id ?? "";
       const visitorId = variables.visitor_id ?? "";
 
-      if (data?.data) {
-        useWishlistStore
-          .getState()
-          .setWishlisted(
-            variables.product_id,
-            false,
-            data.data.count
-          );
-      }
+      useWishlistStore
+        .getState()
+        .setWishlisted(variables.product_id, false, data.data?.count);
 
       // Invalidate queries
       queryClient.invalidateQueries({
@@ -285,51 +279,44 @@ export const useRemoveFromWishlist = () => {
   });
 };
 
+const pendingWishlistProducts = new Set<number>();
+
 /**
- * Universal toggle hook: handles optimistic UI update, api call, and rollback on error.
+ * Optimistically update the wishlist and restore the heart if the request fails.
  */
 export const useToggleWishlist = () => {
-  const { mutate: addToWishlistMutate, isPending } = useAddToWishlist();
-  const { showToast } = useToast();
-  const togglingIdsRef = useRef<Set<number>>(new Set());
+  const { mutateAsync: add, isPending: isAdding } = useAddToWishlist();
+  const { mutateAsync: remove, isPending: isRemoving } = useRemoveFromWishlist();
 
   const toggle = useCallback(
-    (productId: number, options?: { onError?: (err: any) => void }) => {
-      if (togglingIdsRef.current.has(productId)) return;
-      togglingIdsRef.current.add(productId);
+    async (productId: number, options?: { onError?: (err: any) => void }) => {
+      if (pendingWishlistProducts.has(productId)) return;
+      pendingWishlistProducts.add(productId);
 
       const { userId, visitorId } = useAppVisitorStore.getState();
       const wishlistStore = useWishlistStore.getState();
-
-      const wasWishlisted = Boolean(wishlistStore.wishlistIds[productId]);
-
-      // 1. Optimistic toggle
+      const wasWishlisted = wishlistStore.isWishlisted(productId);
       wishlistStore.toggleWishlist(productId);
 
-      // 2. Call API
-      addToWishlistMutate(
-        {
+      const updateWishlist = wasWishlisted ? remove : add;
+      try {
+        await updateWishlist({
           product_id: productId,
           user_id: userId ? String(userId) : "",
           visitor_id: visitorId || "",
-        },
-        {
-          onError: (err) => {
-            // Revert state on error
-            wishlistStore.setWishlisted(productId, wasWishlisted);
-            options?.onError?.(err);
-          },
-          onSettled: () => {
-            togglingIdsRef.current.delete(productId);
-          },
-        }
-      );
+        });
+      } catch (error) {
+        wishlistStore.setWishlisted(productId, wasWishlisted);
+        options?.onError?.(error);
+      } finally {
+        pendingWishlistProducts.delete(productId);
+      }
     },
-    [addToWishlistMutate, showToast]
+    [add, remove]
   );
 
   return {
     toggleWishlist: toggle,
-    isPending,
+    isPending: isAdding || isRemoving,
   };
 };

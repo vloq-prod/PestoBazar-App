@@ -288,6 +288,7 @@ export interface ShippingResponse {
   status: number;
   data: {
     cart: ShippingCart;
+    order_summary?: OrderSummary;
   };
 }
 

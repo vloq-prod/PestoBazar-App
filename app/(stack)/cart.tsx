@@ -18,6 +18,7 @@ import AppNavbar from "../../src/components/comman/AppNavbar";
 import { useTheme } from "../../src/theme";
 import { useResponsive } from "../../src/utils/useResponsive";
 import { getImageUrl } from "../../src/utils/imageUtils";
+import { getCartItemMaxQty } from "../../src/utils/productHelpers";
 import {
   useCart,
   useCartAction,
@@ -43,6 +44,7 @@ import {
 } from "lucide-react-native";
 import LottieView from "lottie-react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { useIsFocused } from "@react-navigation/native";
 import CartItemSkeleton from "../../src/skeleton/CartItemSkeleton";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
@@ -153,11 +155,15 @@ export default function CartScreen() {
     !isLoading && !error && cartData && (!items || items.length === 0),
   );
 
+  // Only redirect while the cart itself is on screen. This screen can stay mounted
+  // under checkout/ordersuccess; when an order empties the cart, an unguarded
+  // replace() would swap out the Order Confirmed screen instead.
+  const isFocused = useIsFocused();
   React.useEffect(() => {
-    if (isCartEmpty) {
+    if (isCartEmpty && isFocused) {
       router.replace("/(tabs)");
     }
-  }, [isCartEmpty, router]);
+  }, [isCartEmpty, isFocused, router]);
 
   const cartId =
     cartData?.data?.cart_app?.cart_id || cartData?.data?.cart?.cart_id;
@@ -282,7 +288,7 @@ export default function CartScreen() {
   };
 
   const handleIncrease = (item: CartItemTypes) => {
-    if (item.qty >= item.stock) {
+    if (item.qty >= getCartItemMaxQty(item)) {
       return;
     }
 
@@ -342,8 +348,9 @@ export default function CartScreen() {
 
   const handleChangeQty = (item: CartItemTypes, qty: number) => {
     let finalQty = qty;
-    if (finalQty > item.stock) {
-      finalQty = Math.max(1, item.stock);
+    const maxQty = getCartItemMaxQty(item);
+    if (finalQty > maxQty) {
+      finalQty = Math.max(1, maxQty);
     }
 
     updateCart({
@@ -1064,14 +1071,15 @@ export default function CartScreen() {
                     >
                       Shipping
                     </Text>
-                    {(isB2BUser && orderSummary
-                      ? parseFloat(String(orderSummary.shipping || 0))
-                      : cartTotal?.shipping_charge === 0 ||
-                          cartTotal?.shipping_charge === "0" ||
-                          String(cartTotal?.shipping_charge).toLowerCase() ===
-                            "free"
-                        ? 0
-                        : 1) === 0 ? (
+                    {(() => {
+                      const raw =
+                        isB2BUser && orderSummary
+                          ? orderSummary.shipping
+                          : cartTotal?.shipping_charge;
+                      if (String(raw ?? "").toLowerCase() === "free") return true;
+                      // Values arrive as 0, "0", "0.00" or "₹ 0", so compare the number.
+                      return !(parseFloat(String(raw ?? 0).replace(/[^\d.]/g, "")) > 0);
+                    })() ? (
                       <Text
                         style={{
                           fontFamily: "Poppins_700Bold",
@@ -1124,9 +1132,14 @@ export default function CartScreen() {
                   )}
 
                   {/* GST Row */}
-                  {(isB2BUser && orderSummary
-                    ? parseFloat(String(orderSummary.gst || 0))
-                    : parseFloat(String(cartTotal?.gst_amount || 0))) > 0 && (
+                  {/* cart_app.gst_amount arrives pre-formatted ("₹ 2,646.44"), so strip symbols before comparing */}
+                  {(parseFloat(
+                    String(
+                      (isB2BUser && orderSummary
+                        ? orderSummary.gst
+                        : cartTotal?.gst_amount) || 0,
+                    ).replace(/[^\d.]/g, ""),
+                  ) || 0) > 0 && (
                     <View style={styles.summaryRow}>
                       <Text
                         style={{

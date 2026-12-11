@@ -86,3 +86,18 @@ export const cleanProductDescriptionHtml = (html?: string): string => {
   return res.replace(/(\r?\n\s*){2,}/g, "\n").trim();
 };
 
+
+/**
+ * Highest quantity a cart line may be set to.
+ * The cart API sends `stock: 0` for combo listings (their stock lives on the
+ * bundled products), so combos are not capped here; the server still validates.
+ */
+export const getCartItemMaxQty = (item: {
+  stock?: number | string | null;
+  listing_type?: string | null;
+}): number => {
+  if (String(item.listing_type ?? "").toLowerCase() === "combo") {
+    return Number.POSITIVE_INFINITY;
+  }
+  return Number(item.stock) || 0;
+};

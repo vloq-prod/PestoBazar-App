@@ -279,6 +279,60 @@ export const useRemoveCartItem = () => {
   });
 };
 
+/**
+ * Remove a product from the cart when all we know is its variation id
+ * (product cards). The `/remove` endpoint needs the cart line's ids, so look
+ * the line up in the cart first. Setting qty 0 through add-to-cart is rejected
+ * by the API with "Minimum quantity allowed is 1".
+ */
+export const useRemoveProductFromCart = () => {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const { mutateAsync: removeLine, isPending } = useRemoveCartItem();
+
+  const removeProduct = React.useCallback(
+    async (variationId: number) => {
+      const { userId, visitorId } = useAppVisitorStore.getState();
+      const params = { user_id: userId ?? undefined, visitor_id: visitorId ?? "" };
+
+      try {
+        const cart = await queryClient.fetchQuery<CartResponse>({
+          queryKey: cartQueryKey("cart", params),
+          queryFn: () => getCart(params),
+        });
+        const line = cart?.data?.cart_details?.find(
+          (it) => Number(it.variation_id) === Number(variationId),
+        );
+        if (!line) {
+          // Already gone server-side; just clear the local count.
+          useCartStore.getState().removeItem(variationId);
+          return;
+        }
+
+        await removeLine({
+          product_id: line.enc_product_id,
+          qty: 0,
+          user_id: userId ? String(userId) : "",
+          visitor_id: visitorId || "",
+          cart_id: String(
+            cart.data.cart_app?.cart_id || cart.data.cart?.cart_id || line.cart_id || "",
+          ),
+          cart_detail_id: line.id,
+        });
+        useCartStore.getState().removeItem(variationId);
+      } catch (error: any) {
+        showToast(
+          error?.response?.data?.message || error?.message || "Failed to remove item",
+          "error",
+        );
+      }
+    },
+    [queryClient, removeLine, showToast],
+  );
+
+  return { removeProduct, removing: isPending };
+};
+
 export const useCartQuantity = ({
   visitor_id,
   user_id,

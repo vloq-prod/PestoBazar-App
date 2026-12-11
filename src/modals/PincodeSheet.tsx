@@ -7,8 +7,10 @@ import {
   Modal,
   KeyboardAvoidingView,
   Platform,
-  TouchableWithoutFeedback,
+  Pressable,
+  ScrollView,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../theme";
 import { useResponsive } from "../utils/useResponsive";
 import { TriangleAlert, X } from "lucide-react-native";
@@ -24,6 +26,7 @@ type Props = {
 const PincodeModal: React.FC<Props> = ({ visible, onClose, variationId }) => {
   const { colors } = useTheme();
   const { spacing, font } = useResponsive();
+  const insets = useSafeAreaInsets();
   const { pincode, setPincode } = useDeliveryStore();
 
   const [localPincode, setLocalPincode] = useState("");
@@ -34,14 +37,6 @@ const PincodeModal: React.FC<Props> = ({ visible, onClose, variationId }) => {
     selected_variation_id: variationId ?? 0,
     pincode: trigger ? localPincode : "",
   });
-
-  useEffect(() => {
-    if (visible) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 300); // small delay for modal animation
-    }
-  }, [visible]);
 
   const isValid = localPincode.length === 6;
 
@@ -69,134 +64,134 @@ const PincodeModal: React.FC<Props> = ({ visible, onClose, variationId }) => {
       transparent
       animationType="fade"
       statusBarTranslucent
+      onShow={() => inputRef.current?.focus()}
+      onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0,0,0,0.4)",
-            justifyContent: "flex-end",
-          }}
-        >
-          {/* ✅ Inner TouchableWithoutFeedback hata diya — onStartShouldSetResponder se bubble rok rahe hain */}
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "padding"}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}
+      >
+        <View style={{ flex: 1, paddingTop: insets.top + spacing(8) }}>
+          <Pressable accessible={false} style={{ flex: 1 }} onPress={onClose} />
+          <ScrollView
+            contentInsetAdjustmentBehavior="never"
+            keyboardShouldPersistTaps="handled"
+            style={{
+              flexGrow: 0,
+              flexShrink: 1,
+              backgroundColor: colors.background,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+            }}
+            contentContainerStyle={{
+              padding: spacing(16),
+              paddingBottom: Math.max(spacing(40), insets.bottom),
+            }}
           >
+            {/* Header */}
             <View
-              onStartShouldSetResponder={() => true}
               style={{
-                backgroundColor: colors.background,
-                borderTopLeftRadius: 20,
-                borderTopRightRadius: 20,
-                padding: spacing(16),
-                paddingBottom: spacing(40),
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: spacing(20),
               }}
             >
-              {/* Header */}
+              <Text
+                style={{
+                  fontSize: font(15),
+                  fontFamily: "Poppins_600SemiBold",
+                  color: colors.text,
+                }}
+              >
+                Enter Pincode
+              </Text>
+
+              <TouchableOpacity onPress={onClose}>
+                <X size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Input Container */}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                borderRadius: 10,
+                borderBottomWidth: 3,
+                borderBottomColor: error ? "#ef4444" : colors.primary,
+                backgroundColor: error
+                  ? "rgba(239,68,68,0.08)"
+                  : colors.backgroundgray,
+                paddingHorizontal: spacing(10),
+                height: spacing(50),
+                justifyContent: "space-between",
+              }}
+            >
+              <TextInput
+                ref={inputRef}
+                value={localPincode}
+                onChangeText={(text) => {
+                  setLocalPincode(text);
+                  setTrigger(false);
+                }}
+                placeholder="Enter 6 digit pincode"
+                placeholderTextColor="#999"
+                keyboardType="number-pad"
+                maxLength={6}
+                style={{
+                  flex: 1,
+                  fontSize: font(14),
+                  color: colors.text,
+                  fontFamily: "Poppins_400Regular",
+                  includeFontPadding: false,
+                  textAlignVertical: "center",
+                  paddingVertical: 0,
+                  paddingTop: 0,
+                  paddingBottom: 0,
+                }}
+              />
+
+              {isValid && (
+                <TouchableOpacity onPress={handleCheck}>
+                  <Text
+                    style={{
+                      color: colors.primary,
+                      fontFamily: "Poppins_500Medium",
+                      fontSize: font(13),
+                    }}
+                  >
+                    {loading ? "..." : "Check"}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Error */}
+            {error && (
               <View
                 style={{
                   flexDirection: "row",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  marginBottom: spacing(20),
+                  marginTop: spacing(8),
                 }}
               >
                 <Text
                   style={{
-                    fontSize: font(15),
-                    fontFamily: "Poppins_600SemiBold",
-                    color: colors.text,
-                  }}
-                >
-                  Enter Pincode
-                </Text>
-
-                <TouchableOpacity onPress={onClose}>
-                  <X size={20} color={colors.text} />
-                </TouchableOpacity>
-              </View>
-
-              {/* Input Container */}
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  borderRadius: 10,
-                  borderBottomWidth: 3,
-                  borderBottomColor: error ? "#ef4444" : colors.primary,
-                  backgroundColor: error
-                    ? "rgba(239,68,68,0.08)"
-                    : colors.backgroundgray,
-                  paddingHorizontal: spacing(10),
-                  height: spacing(50),
-                  justifyContent: "space-between",
-                }}
-              >
-                <TextInput
-                  ref={inputRef}
-                  value={localPincode}
-                  onChangeText={(text) => {
-                    setLocalPincode(text);
-                    setTrigger(false);
-                  }}
-                  placeholder="Enter 6 digit pincode"
-                  placeholderTextColor="#999"
-                  keyboardType="number-pad"
-                  maxLength={6}
-                  style={{
-                    flex: 1,
-                    fontSize: font(14),
-                    color: colors.text,
+                    fontSize: font(12),
+                    color: "#ef4444",
                     fontFamily: "Poppins_400Regular",
-                    includeFontPadding: false,
-                    textAlignVertical: "center",
-                    paddingVertical: 0,
-                    paddingTop: 0,
-                    paddingBottom: 0,
-                  }}
-                />
-
-                {isValid && (
-                  <TouchableOpacity onPress={handleCheck}>
-                    <Text
-                      style={{
-                        color: colors.primary,
-                        fontFamily: "Poppins_500Medium",
-                        fontSize: font(13),
-                      }}
-                    >
-                      {loading ? "..." : "Check"}
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {/* Error */}
-              {error && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginTop: spacing(8),
                   }}
                 >
-                  <Text
-                    style={{
-                      fontSize: font(12),
-                      color: "#ef4444",
-                      fontFamily: "Poppins_400Regular",
-                    }}
-                  >
-                    Does not ship to this pincode
-                  </Text>
-                  <TriangleAlert size={16} color="#ef4444" />
-                </View>
-              )}
-            </View>
-          </KeyboardAvoidingView>
+                  Does not ship to this pincode
+                </Text>
+                <TriangleAlert size={16} color="#ef4444" />
+              </View>
+            )}
+          </ScrollView>
         </View>
-      </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
