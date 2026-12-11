@@ -21,7 +21,6 @@ import { getImageUrl } from "../../src/utils/imageUtils";
 import {
   useCart,
   useCartAction,
-  useCartCount,
   useRemoveCartItem,
 } from "../../src/hooks/cartHooks";
 import { useAppVisitorStore } from "../../src/store/auth";
@@ -99,7 +98,7 @@ export default function CartScreen() {
   const { font, spacing } = useResponsive();
 
   const insets = useSafeAreaInsets();
-  const { updateCart } = useCartAction();
+  const { updateCart, loading: isUpdatingCart } = useCartAction();
 
   const { mutate: removeCartItem, isPending: isRemoving } = useRemoveCartItem();
 
@@ -146,11 +145,6 @@ export default function CartScreen() {
     visitor_id: visitorId || "",
   });
 
-  const { data: cartCountData } = useCartCount({
-    user_id: userId || undefined,
-    visitor_id: visitorId || "",
-  });
-
   // const cart = cartData?.data.cart;
   const items = cartData?.data?.cart_details;
   const freeProducts = cartData?.data?.free_products;
@@ -171,7 +165,6 @@ export default function CartScreen() {
   const cartTotal = cartData?.data?.cart_app || cartData?.data?.cart;
   const orderSummary = cartData?.data?.order_summary;
   const isFreeShipping = cartTotal?.free_shipping;
-  const cartCount = cartCountData?.data;
   const appliedPromo = cartTotal?.promo_code_details;
   const b2bCartDiscount = cartTotal?.b2b_cart_discount;
 
@@ -414,7 +407,7 @@ export default function CartScreen() {
     >
       <StatusBar barStyle="dark-content" />
 
-      <AppNavbar title="Cart Item" showBack count={`${cartCount}`} />
+      <AppNavbar title="Cart Item" showBack count={items?.length} />
 
       {isLoading || (items && items.length > 0) || error ? (
         <ScrollView
@@ -527,6 +520,7 @@ export default function CartScreen() {
                       <CartItem
                         item={item}
                         isB2B={isB2BUser}
+                        isUpdating={isUpdatingCart || isRemoving}
                         onDecrease={handleDecrease}
                         onIncrease={handleIncrease}
                         onRemove={handleRemove}

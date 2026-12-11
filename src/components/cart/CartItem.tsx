@@ -12,6 +12,7 @@ import { triggerHaptic } from "../../utils/haptics";
 interface Props {
   item: CartItemType;
   isB2B?: boolean;
+  isUpdating: boolean;
   onIncrease: (item: CartItemType) => void;
   onDecrease: (item: CartItemType) => void;
   onRemove: (item: CartItemType) => void;
@@ -21,6 +22,7 @@ interface Props {
 const CartItem = ({
   item,
   isB2B: isB2BProp,
+  isUpdating,
   onIncrease,
   onDecrease,
   onRemove,
@@ -32,18 +34,12 @@ const CartItem = ({
   const [inputQty, setInputQty] = useState(String(item.qty));
 
   const qty = item.qty;
+  const isIncreaseDisabled = isUpdating || qty >= item.stock;
   const imageSize = spacing(60);
 
   useEffect(() => {
     setInputQty(String(item.qty));
   }, [item.qty]);
-
-  const handlePlusPress = () => {
-    if (qty >= item.stock) {
-      return;
-    }
-    onIncrease(item);
-  };
 
   const parsePrice = (value: string | number | undefined | null): number => {
     if (typeof value === "number") return value;
@@ -218,6 +214,7 @@ const CartItem = ({
             >
               {/* Minus */}
               <TouchableOpacity
+                disabled={isUpdating}
                 onPress={() => {
                   if (qty > 1) {
                     onDecrease(item);
@@ -250,19 +247,21 @@ const CartItem = ({
               >
                 <TextInput
                   value={inputQty}
+                  editable={!isUpdating}
                   keyboardType="number-pad"
                   onChangeText={(text) => {
                     const cleaned = text.replace(/[^0-9]/g, "");
                     setInputQty(cleaned);
                   }}
                   onBlur={() => {
+                    if (isUpdating || inputQty === String(item.qty)) return;
                     let newQty = Number(inputQty);
                     if (!newQty || newQty < 1) newQty = 1;
                     if (newQty > item.stock) {
                       newQty = Math.max(1, item.stock);
                     }
                     setInputQty(String(newQty));
-                    onChangeQty(item, newQty);
+                    if (newQty !== item.qty) onChangeQty(item, newQty);
                   }}
                   style={{
                     fontSize: font(12),
@@ -277,7 +276,8 @@ const CartItem = ({
 
               {/* Plus */}
               <TouchableOpacity
-                onPress={handlePlusPress}
+                disabled={isIncreaseDisabled}
+                onPress={() => onIncrease(item)}
                 style={{
                   width: spacing(30),
                   height: spacing(30),
@@ -288,7 +288,7 @@ const CartItem = ({
               >
                 <Plus
                   size={12}
-                  color={qty >= item.stock ? colors.textSecondary : colors.primary}
+                  color={isIncreaseDisabled ? colors.textSecondary : colors.primary}
                 />
               </TouchableOpacity>
             </View>

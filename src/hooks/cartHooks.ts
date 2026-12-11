@@ -91,9 +91,14 @@ interface UseCartParams {
   visitor_id: string;
 }
 
+const cartQueryKey = (
+  name: "cart" | "cart-count" | "quick-cart",
+  { user_id, visitor_id }: Pick<AddToCartRequest, "user_id" | "visitor_id">,
+) => [name, user_id && user_id !== "0" ? user_id : undefined, visitor_id ?? ""];
+
 export const useCart = (params: UseCartParams) => {
   return useQuery<CartResponse>({
-    queryKey: ["cart", params.user_id, params.visitor_id],
+    queryKey: cartQueryKey("cart", params),
 
     queryFn: () => getCart(params),
 
@@ -103,7 +108,7 @@ export const useCart = (params: UseCartParams) => {
 
 export const useCartCount = (params: GetCartCountParams) => {
   return useQuery<CartCountResponse>({
-    queryKey: ["cart-count", params.user_id, params.visitor_id],
+    queryKey: cartQueryKey("cart-count", params),
 
     queryFn: async () => {
       const response = await getCartCount(params);
@@ -116,7 +121,7 @@ export const useCartCount = (params: GetCartCountParams) => {
 
 export const useQuickCart = (params: GetQuickCartParams) => {
   return useQuery<QuickCartResponse>({
-    queryKey: ["quick-cart", params.user_id, params.visitor_id],
+    queryKey: cartQueryKey("quick-cart", params),
     queryFn: () => getQuickCart(params),
     enabled: !!params.visitor_id || !!params.user_id,
   });
@@ -124,24 +129,21 @@ export const useQuickCart = (params: GetQuickCartParams) => {
 
 export const useCartAction = () => {
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
   const mutation = useMutation({
-    mutationFn: (payload: AddToCartRequest) => {
+    mutationFn: async (payload: AddToCartRequest) => {
       triggerHaptic(35);
-      return addToCart(payload);
+      const data = await addToCart(payload);
+      if (String(data.status) === "0") {
+        throw new Error(data.message || "Failed to update cart");
+      }
+      return data;
     },
 
     onMutate: async (variables) => {
-      const cartKey = [
-        "cart",
-        variables.user_id ?? 0,
-        variables.visitor_id ?? "",
-      ];
-      const cartCountKey = [
-        "cart-count",
-        variables.user_id ?? 0,
-        variables.visitor_id ?? "",
-      ];
+      const cartKey = cartQueryKey("cart", variables);
+      const cartCountKey = cartQueryKey("cart-count", variables);
 
       await queryClient.cancelQueries({ queryKey: cartKey });
       await queryClient.cancelQueries({ queryKey: cartCountKey });
@@ -154,8 +156,7 @@ export const useCartAction = () => {
         const nextCartDetails = previousCart.data.cart_details
           .map((item) => {
             const matchesProduct =
-              item.product_id === variables.product_id ||
-              item.variation_id === variables.product_id;
+              (item.variation_id || item.product_id) === variables.product_id;
 
             if (!matchesProduct) return item;
 
@@ -194,58 +195,46 @@ export const useCartAction = () => {
           },
         });
 
-        queryClient.setQueryData<CartCountResponse>(cartCountKey, {
-          ...(previousCartCount ?? {
-            message: "",
-            status: 200,
-          }),
-          data: nextCartDetails.reduce(
-            (sum, item) => sum + Number(item.qty || 0),
-            0,
-          ),
-        });
+        if (previousCartCount) {
+          queryClient.setQueryData<CartCountResponse>(cartCountKey, {
+            ...previousCartCount,
+            data: totalCartItemsCount,
+          });
+        }
       }
 
       return { previousCart, previousCartCount, cartKey, cartCountKey };
     },
 
-    onSettled: (_data, _error, variables, context) => {
-      if (_error && context?.previousCart) {
+    onError: (error, _variables, context) => {
+      if (context?.previousCart) {
         queryClient.setQueryData(context.cartKey, context.previousCart);
       }
 
-      if (_error && context?.previousCartCount) {
+      if (context?.previousCartCount) {
         queryClient.setQueryData(
           context.cartCountKey,
           context.previousCartCount,
         );
       }
 
-      queryClient.invalidateQueries({
-        queryKey: ["cart", variables.user_id ?? 0, variables.visitor_id ?? ""],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: [
-          "cart-count",
-          variables.user_id ?? 0,
-          variables.visitor_id ?? "",
-        ],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: [
-          "quick-cart",
-          variables.user_id ?? 0,
-          variables.visitor_id ?? "",
-        ],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ["cart-quantity"],
-      });
+      showToast(error.message || "Failed to update cart", "error");
     },
 
+    onSettled: async (_data, _error, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: cartQueryKey("cart", variables),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: cartQueryKey("cart-count", variables),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: cartQueryKey("quick-cart", variables),
+        }),
+        queryClient.invalidateQueries({ queryKey: ["cart-quantity"] }),
+      ]);
+    },
   });
 
   return {
