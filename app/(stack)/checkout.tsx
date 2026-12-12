@@ -10,6 +10,8 @@ import {
   Image,
   Modal,
   Pressable,
+  AppState,
+  InteractionManager,
 } from "react-native";
 import RenderHtml from "react-native-render-html";
 import RazorpayCheckout from "react-native-razorpay";
@@ -18,6 +20,7 @@ import { useTheme } from "../../src/theme";
 import AppNavbar from "../../src/components/comman/AppNavbar";
 import { useAppVisitorStore } from "../../src/store/auth";
 import { BASE_URL } from "../../src/lib/apiClient";
+import { useIsFocused } from "@react-navigation/native";
 import { useB2BApplicationStatus } from "../../src/hooks/b2bHooks";
 import {
   useAddress,
@@ -172,11 +175,41 @@ const PriceRow = ({
 
 // ─── Main Screen ─────────────────────────────────────────────────────────────
 
+/**
+ * Resolves once Razorpay's native checkout has fully closed: the app is active
+ * again (UPI apps switch away) and the dismiss animation has finished.
+ */
+const waitForNativeCheckoutToClose = () =>
+  new Promise<void>((resolve) => {
+    const proceed = () =>
+      InteractionManager.runAfterInteractions(() => setTimeout(resolve, 600));
+    if (AppState.currentState === "active") {
+      proceed();
+      return;
+    }
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        sub.remove();
+        proceed();
+      }
+    });
+  });
+
 export default function Checkout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { font, spacing, wp } = useResponsive();
   const router = useRouter();
+  const isCheckoutFocused = useIsFocused();
+  const isCheckoutFocusedRef = React.useRef(isCheckoutFocused);
+  isCheckoutFocusedRef.current = isCheckoutFocused;
+  const isCheckoutMountedRef = React.useRef(true);
+  useEffect(() => {
+    isCheckoutMountedRef.current = true;
+    return () => {
+      isCheckoutMountedRef.current = false;
+    };
+  }, []);
   const { width: windowWidth } = useWindowDimensions();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -406,6 +439,25 @@ export default function Checkout() {
                     return;
                   }
 
+                  // Safety net for staging/local builds: never open a LIVE Razorpay checkout
+                  // against a non-production API, or a test order charges real money.
+                  const isProductionApi = /^https:\/\/(www\.)?pestobazaar\.com\/?$/i.test(
+                    String(BASE_URL).trim(),
+                  );
+                  if (!isProductionApi && /^rzp_live_/i.test(String(activeRazorpayKey))) {
+                    const keySource = initRes.data?.key
+                      ? "initiate-order API"
+                      : data?.data?.razorpay?.RAZORPAY_KEY
+                        ? "cart API"
+                        : ".env (EXPO_PUBLIC_RAZORPAY_KEY)";
+                    console.warn("⛔ [Checkout] Live Razorpay key on non-production API, blocked. Source:", keySource);
+                    showToast(
+                      `Blocked: live payment key from ${keySource} on a test server. No money was charged.`,
+                      "error",
+                    );
+                    return;
+                  }
+
                   // Guarantee integer paise for Razorpay SDK (prevents float mismatch on iOS)
                   const amountInPaise = Math.round(
                     (Number(initRes.data?.total_cost) || amountToPay) * 100
@@ -476,11 +528,24 @@ export default function Checkout() {
 
                         paymentSuccessMutateAsync(successPayload)
                           .then((res) => {
+                            // payment-success replies {"message": "Payment Successful", ...}
+                            // with no `status`, so requiring status === 1 treated every paid
+                            // order as a failure. Fail only on an explicit failure signal.
+                            const r = (res ?? {}) as Record<string, unknown>;
+                            const explicitFailure =
+                              r.status === 0 ||
+                              r.status === "0" ||
+                              r.status === false ||
+                              r.success === false;
                             const verified =
-                              String(res?.status) === "1" ||
-                              (res?.status as unknown) === true;
+                              !explicitFailure &&
+                              (String(r.status) === "1" ||
+                                r.status === true ||
+                                r.success === true ||
+                                /success/i.test(String(r.message ?? "")));
                             if (!verified) {
                               console.warn("⚠️ [Checkout] Backend Payment Verification returned non-success:", res);
+                              setIsRazorpayOpen(false);
                               showToast(
                                 res?.message ||
                                   "Payment received but order confirmation is pending. Please check My Orders or contact support.",
@@ -494,26 +559,45 @@ export default function Checkout() {
                             queryClient.invalidateQueries({ queryKey: ["cart-count"] });
                             queryClient.invalidateQueries({ queryKey: ["cart-quantity"] });
                             showToast("Payment successful! Your order is confirmed.", "success");
-                            if (router.canDismiss()) {
-                              router.dismissAll();
-                            }
-                            router.replace({
-                              pathname: "/ordersuccess",
-                              params: {
-                                order_id:
-                                  res?.order_id ||
+
+                            const successParams = {
+                              order_id: String(
+                                res?.order_id ||
                                   res?.data?.order_id ||
-                                  initRes.data?.orderId,
-                                amount: String(amountToPay),
-                                subtotal: String(cart?.cart_amount || 0),
-                                shipping: String(shippingCharge),
-                                gst: String(gstAmount || 0),
-                                cod: "0",
-                                payment_method: "Online",
-                              },
+                                  initRes.data?.orderId ||
+                                  "",
+                              ),
+                              amount: String(amountToPay),
+                              subtotal: String(cart?.cart_amount || 0),
+                              shipping: String(shippingCharge),
+                              gst: String(gstAmount || 0),
+                              cod: "0",
+                              payment_method: "Online",
+                            };
+                            const goToOrderSuccess = () => {
+                              if (router.canDismiss()) {
+                                router.dismissAll();
+                              }
+                              router.replace({ pathname: "/ordersuccess", params: successParams });
+                            };
+
+                            // iOS ignores stack changes made while Razorpay's native screen is
+                            // still being dismissed, which left the user on checkout. Navigate
+                            // only once it is fully gone, and retry once if checkout is still
+                            // the focused screen. Keep the overlay up until then.
+                            waitForNativeCheckoutToClose().then(() => {
+                              goToOrderSuccess();
+                              setTimeout(() => {
+                                if (isCheckoutMountedRef.current && isCheckoutFocusedRef.current) {
+                                  console.warn("↻ [Checkout] Still on checkout after payment, retrying navigation");
+                                  goToOrderSuccess();
+                                }
+                                setIsRazorpayOpen(false);
+                              }, 900);
                             });
                           })
                           .catch((err: any) => {
+                            setIsRazorpayOpen(false);
                             console.error("❌ [Checkout] Payment verification error:", {
                               status: err?.response?.status,
                               data: err?.response?.data,
@@ -525,9 +609,6 @@ export default function Checkout() {
                               "warning",
                             );
                           })
-                          .finally(() => {
-                            setIsRazorpayOpen(false);
-                          });
                       })
                       .catch((error: any) => {
                         setIsRazorpayOpen(false);
