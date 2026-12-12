@@ -6,7 +6,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "Pestobazaar",
   owner: "vloq",
   slug: "pestobazaar",
-  version: "2.3.7",
+  version: "2.3.8",
   orientation: "default",
 
   // @ts-ignore
@@ -49,6 +49,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-notifications",
     "expo-font",
     "expo-apple-authentication",
+    "./plugins/withFirebaseIos",
 
     [
       "expo-location",
@@ -70,8 +71,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   ios: {
     icon: "./assets/icon-ios.png",
-    buildNumber: "6",
+    buildNumber: "7",
     bundleIdentifier: "com.pestobazaar.app",
+    appleTeamId: "JJ9QSJC25A",
     usesAppleSignIn: true,
     googleServicesFile: "./GoogleService-Info.plist",
     infoPlist: {
@@ -140,7 +142,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     eas: {
       projectId: "2ea7e59d-1026-4072-9292-9d1b8acf2fab",
     },
-    app_version: "2.3.7",
+    app_version: "2.3.8",
     app_code: 23,
   },
 });
