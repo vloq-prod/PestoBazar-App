@@ -101,7 +101,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   android: {
     package: "com.pestobazaar.app",
-    versionCode: 23,
+    versionCode: 24,
 
     permissions: [
       "INTERNET",
