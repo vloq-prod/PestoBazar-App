@@ -359,7 +359,7 @@ export default function OrderSuccess() {
                     marginTop: -1,
                   }}
                 >
-                  Payment by {payment_method || "Online"}
+                  Payment by {!payment_method || payment_method.toLowerCase() === "online" ? "Prepaid" : payment_method}
                 </Text>
               </View>
               <View style={{ alignItems: "flex-end" }}>

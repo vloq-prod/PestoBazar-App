@@ -6,7 +6,7 @@ import {
   Bell,
   Sun,
   Moon,
-  ArrowLeft,
+  ChevronLeft,
 } from "lucide-react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useTheme } from "../../theme";
@@ -117,7 +117,7 @@ const AppNavbar = ({
               flexShrink: 0,
             }}
           >
-            <ArrowLeft size={ICON_SIZE} color={colors.text} />
+            <ChevronLeft size={ICON_SIZE} color={colors.text} />
           </TouchableOpacity>
         )}
 

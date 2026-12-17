@@ -3,6 +3,7 @@ import {
   Alert,
   BackHandler,
   Linking,
+  Platform,
   StatusBar,
   StyleSheet,
   Text,
@@ -61,6 +62,7 @@ import {
   useAddToCart,
   useCartCount,
   useProductQuantity,
+  useRemoveProductFromCart,
 } from "../../../src/hooks/cartHooks";
 import { useAppVisitorStore } from "../../../src/store/auth";
 import { useResponsive } from "../../../src/utils/useResponsive";
@@ -253,6 +255,7 @@ const ProductDetails = () => {
     ...(userId ? { user_id: userId } : {}),
   });
   const { addToCart, loading: isCartLoading } = useAddToCart();
+  const { removeProduct } = useRemoveProductFromCart();
   const { saveRecentlyViewed } = useSaveRecentlyViewed();
   const { data: cartCountData } = useCartCount({
     user_id: userId || undefined,
@@ -334,13 +337,27 @@ const ProductDetails = () => {
           throw new Error(`Download failed with status ${downloadRes.status}`);
         }
 
-        // 2. Open / Share with native document viewer or share sheet
-        if (await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(downloadRes.uri, {
-            mimeType: "application/pdf",
-            dialogTitle: `${docTitle} - ${productInfo?.product_name || ""}`,
-            UTI: "com.adobe.pdf",
-          });
+        // 2. Save directly on Android, or open in-app browser on iOS (instead of share sheet)
+        if (Platform.OS === "android") {
+          const permissions =
+            await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+          if (permissions.granted) {
+            const base64 = await FileSystem.readAsStringAsync(downloadRes.uri, {
+              encoding: FileSystem.EncodingType.Base64,
+            });
+            const destUri =
+              await FileSystem.StorageAccessFramework.createFileAsync(
+                permissions.directoryUri,
+                filename,
+                "application/pdf",
+              );
+            await FileSystem.writeAsStringAsync(destUri, base64, {
+              encoding: FileSystem.EncodingType.Base64,
+            });
+            Alert.alert("Downloaded", `${filename} saved successfully.`);
+          } else {
+            await WebBrowser.openBrowserAsync(url);
+          }
         } else {
           await WebBrowser.openBrowserAsync(url);
         }
@@ -718,14 +735,17 @@ const ProductDetails = () => {
 
   const handleDecrease = useCallback(() => {
     if (!realProductId) return;
-    const nextQty = Math.max(quantity - 1, 0);
+    if (quantity <= 1) {
+      removeProduct(realProductId);
+      return;
+    }
     addToCart({
       user_id: userId ?? 0,
       visitor_id: visitorId!,
       product_id: realProductId,
-      qty: nextQty,
+      qty: quantity - 1,
     });
-  }, [quantity, realProductId, visitorId, addToCart]);
+  }, [quantity, realProductId, visitorId, addToCart, removeProduct, userId]);
 
   // ─── Modal / Sheet Handlers ─────────────────────────────────
   const openDescriptionSheet = useCallback(() => {
@@ -1740,6 +1760,8 @@ const ProductDetails = () => {
                     item={coupon}
                     onCopy={handleCopyCoupon}
                     isCopied={copiedCode === coupon.code}
+                    quantity={quantity}
+                    unitPrice={Number(selectedVariation?.selling_price ?? 0)}
                   />
                 ))}
 

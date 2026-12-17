@@ -9,20 +9,50 @@ interface ProductCouponCardProps {
   item: ActiveCoupon;
   onCopy: (code: string) => void;
   isCopied: boolean;
+  quantity?: number;
+  unitPrice?: number;
 }
 
 export const ProductCouponCard: React.FC<ProductCouponCardProps> = ({
   item,
   onCopy,
   isCopied,
+  quantity = 1,
+  unitPrice,
 }) => {
   const { colors } = useTheme();
   const { font, spacing } = useResponsive();
   const [isExpanded, setIsExpanded] = useState(false);
 
+  const effectiveQty = quantity > 0 ? quantity : 1;
+  let computedDiscount = item.discount_amount ?? 0;
+
+  if (unitPrice && unitPrice > 0 && item.discount_value && item.discount_value > 0) {
+    const subtotal = unitPrice * effectiveQty;
+    let discount =
+      item.discount_type === "percentage"
+        ? (subtotal * item.discount_value) / 100
+        : item.discount_value;
+
+    if (
+      item.discount_type === "percentage" &&
+      item.max_discount_amount &&
+      item.max_discount_amount > 0 &&
+      discount > item.max_discount_amount
+    ) {
+      discount = item.max_discount_amount;
+    }
+
+    if (discount > subtotal) {
+      discount = subtotal;
+    }
+
+    computedDiscount = Math.round(discount * 100) / 100;
+  }
+
   const discountTitle =
-    item.discount_amount && item.discount_amount > 0
-      ? `You save ₹${item.discount_amount}`
+    computedDiscount > 0
+      ? `You save ₹${computedDiscount}`
       : item.discount_type === "percentage"
         ? `Get ${item.discount_value}% OFF`
         : `Flat ₹${item.discount_value} OFF`;
@@ -133,37 +163,35 @@ export const ProductCouponCard: React.FC<ProductCouponCardProps> = ({
           </TouchableOpacity>
         </View>
 
-        {/* ── FULL DESCRIPTION ROW: Full width left-to-right text (item.title & descriptionText) ── */}
+        {/* ── FULL DESCRIPTION ROW: Compact by default, expands with Terms ── */}
         {(!!item.title || !!descriptionText) && (
-          <View style={{ marginTop: spacing(4) }}>
-            <Text
-              style={{
-                fontSize: font(11.5),
-                lineHeight: font(16.5),
-              }}
-            >
-              {!!item.title && (
-                <Text
-                  style={{
-                    fontFamily: "Poppins_600SemiBold",
-                    color: colors.text,
-                  }}
-                >
-                  {item.title}
-                  {descriptionText ? ". " : ""}
-                </Text>
-              )}
-              {!!descriptionText && (
-                <Text
-                  style={{
-                    fontFamily: "Poppins_400Regular",
-                    color: colors.textSecondary,
-                  }}
-                >
-                  {descriptionText}
-                </Text>
-              )}
-            </Text>
+          <View style={{ marginTop: spacing(6), gap: spacing(2) }}>
+            {!!item.title && (
+              <Text
+                numberOfLines={isExpanded ? undefined : 1}
+                style={{
+                  fontSize: font(12),
+                  lineHeight: font(17),
+                  fontFamily: "Poppins_600SemiBold",
+                  color: colors.text,
+                }}
+              >
+                {item.title.trim()}
+              </Text>
+            )}
+            {!!descriptionText && (
+              <Text
+                numberOfLines={isExpanded ? undefined : 2}
+                style={{
+                  fontSize: font(11.5),
+                  lineHeight: font(16.5),
+                  fontFamily: "Poppins_400Regular",
+                  color: colors.textSecondary,
+                }}
+              >
+                {descriptionText.replace(/\s+/g, " ").trim()}
+              </Text>
+            )}
           </View>
         )}
 

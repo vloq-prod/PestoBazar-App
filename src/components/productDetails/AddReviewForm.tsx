@@ -22,6 +22,28 @@ import * as ImagePicker from "expo-image-picker";
 import { useAppVisitorStore } from "../../store/auth";
 import { useSubmitRating } from "../../hooks/homeHooks";
 import { useToast } from "../../context/ToastContext";
+import { z } from "zod";
+
+const reviewSchema = z.object({
+  rating: z.number().min(1, "Please select a star rating."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Please enter your name.")
+    .min(2, "Name must be at least 2 characters."),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Please enter your email address.")
+    .email("Please enter a valid email address."),
+  comment: z
+    .string()
+    .trim()
+    .min(1, "Please write a review comment.")
+    .min(10, "Review comment must be at least 10 characters."),
+});
+
+type ReviewErrors = Partial<Record<"rating" | "name" | "email" | "comment", string>>;
 
 interface Props {
   product_id: number;
@@ -39,12 +61,17 @@ const AddReviewForm: React.FC<Props> = ({ product_id, onSuccess }) => {
     email: "",
     comment: "",
   });
+  const [errors, setErrors] = useState<ReviewErrors>({});
   const [media, setMedia] = useState<{ uri: string; type: "image" | "video" }[]>([]);
   const { visitorId, userId } = useAppVisitorStore();
   const { mutate: submitRatingMutation, isPending: isSubmitting } = useSubmitRating();
 
-  const setField = (key: keyof typeof form) => (val: string) =>
+  const setField = (key: keyof typeof form) => (val: string) => {
     setForm((prev) => ({ ...prev, [key]: val }));
+    if (errors[key]) {
+      setErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
 
   const pickMedia = async (type: "image" | "video") => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -73,14 +100,28 @@ const AddReviewForm: React.FC<Props> = ({ product_id, onSuccess }) => {
   };
 
   const handleSubmit = () => {
-    if (rating === 0) {
-      showToast("Please select a star rating.", "warning");
+    const parsed = reviewSchema.safeParse({
+      rating,
+      name: form.name,
+      email: form.email,
+      comment: form.comment,
+    });
+
+    if (!parsed.success) {
+      const fieldErrors: ReviewErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof ReviewErrors;
+        if (key && !fieldErrors[key]) {
+          fieldErrors[key] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
       return;
     }
-    if (!form.name || !form.comment) {
-      showToast("Please fill in your name and comment.", "warning");
-      return;
-    }
+
+    setErrors({});
+    const trimmedName = parsed.data.name;
+    const trimmedComment = parsed.data.comment;
 
     const imagesPayload = media
       .filter((m) => m.type === "image")
@@ -111,8 +152,8 @@ const AddReviewForm: React.FC<Props> = ({ product_id, onSuccess }) => {
         product_id: String(product_id),
         user_id: userId || "",
         rating: String(rating),
-        rating_comment: form.comment,
-        rating_full_name: form.name,
+        rating_comment: trimmedComment,
+        rating_full_name: trimmedName,
         rating_email: form.email || "guest@pestobazaar.com",
         images: imagesPayload,
         video: videoPayload,
@@ -153,7 +194,12 @@ const AddReviewForm: React.FC<Props> = ({ product_id, onSuccess }) => {
           {[1, 2, 3, 4, 5].map((star) => (
             <TouchableOpacity
               key={star}
-              onPress={() => setRating(star)}
+              onPress={() => {
+                setRating(star);
+                if (errors.rating) {
+                  setErrors((prev) => ({ ...prev, rating: undefined }));
+                }
+              }}
               activeOpacity={0.7}
               style={styles.starTouch}
             >
@@ -168,29 +214,37 @@ const AddReviewForm: React.FC<Props> = ({ product_id, onSuccess }) => {
         <Text style={[styles.ratingLabel, { color: colors.textTertiary }]}>
           {rating > 0 ? `You rated this ${rating} out of 5 stars` : "Tap to rate your experience"}
         </Text>
+        {errors.rating ? (
+          <Text style={{ color: "#EF4444", fontSize: font(11.5), fontFamily: "Poppins_400Regular", marginTop: 4 }}>
+            {errors.rating}
+          </Text>
+        ) : null}
       </View>
 
       {/* Form Fields */}
       <View style={styles.formFields}>
         <FormField
-          label="Your Name"
+          label="Your Name *"
           placeholder="Enter your name"
           value={form.name}
           onChange={setField("name")}
+          error={errors.name}
         />
         <FormField
-          label="Email Address"
+          label="Email Address *"
           placeholder="example@mail.com"
           value={form.email}
           onChange={setField("email")}
           keyboardType="email-address"
+          error={errors.email}
         />
         <FormField
-          label="Detailed Review"
+          label="Detailed Review *"
           placeholder="What did you like or dislike? How was the quality?"
           value={form.comment}
           onChange={setField("comment")}
           multiline
+          error={errors.comment}
         />
       </View>
 
@@ -273,6 +327,7 @@ const FormField = ({
   onChange,
   multiline = false,
   keyboardType = "default",
+  error,
 }: any) => {
   const { colors } = useTheme();
   const { font, spacing } = useResponsive();
@@ -293,7 +348,7 @@ const FormField = ({
       <TextInput
         style={{
           borderWidth: 1.2,
-          borderColor: focused ? colors.primary : colors.border,
+          borderColor: error ? "#EF4444" : focused ? colors.primary : colors.border,
           borderRadius: 12,
           backgroundColor: colors.inputBackground ?? colors.surface,
           color: colors.text,
@@ -314,6 +369,19 @@ const FormField = ({
         onBlur={() => setFocused(false)}
         keyboardType={keyboardType}
       />
+      {error ? (
+        <Text
+          style={{
+            color: "#EF4444",
+            fontSize: font(11.5),
+            fontFamily: "Poppins_400Regular",
+            marginTop: 4,
+            marginLeft: 2,
+          }}
+        >
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 };
