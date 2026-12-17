@@ -131,6 +131,15 @@ const CategorySidebarItem = React.memo(
         Extrapolation.CLAMP,
       );
 
+      if (flipProgress.value <= 0.001) {
+        return {
+          transform: [],
+          backfaceVisibility: "hidden",
+          opacity: 1,
+          zIndex: 2,
+        };
+      }
+
       return {
         transform: [
           { perspective: 1200 },
@@ -156,6 +165,15 @@ const CategorySidebarItem = React.memo(
         [0, 10, 0],
         Extrapolation.CLAMP,
       );
+
+      if (flipProgress.value >= 0.999) {
+        return {
+          transform: [],
+          backfaceVisibility: "hidden",
+          opacity: 1,
+          zIndex: 2,
+        };
+      }
 
       return {
         transform: [
