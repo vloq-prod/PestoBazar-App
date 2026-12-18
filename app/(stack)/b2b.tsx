@@ -1368,6 +1368,9 @@ export default function B2BScreen() {
   const insets = useSafeAreaInsets();
   const setUser = useAppVisitorStore((s) => s.setUser);
   const visitorUserId = useAppVisitorStore((s) => s.userId);
+  const storeUserName = useAppVisitorStore((s) => s.userName);
+  const storeMobile = useAppVisitorStore((s) => s.userMobile);
+  const storeEmail = useAppVisitorStore((s) => s.userEmail);
   const [storedUserId, setStoredUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1494,10 +1497,16 @@ export default function B2BScreen() {
   // -------------------------------------------------------------
   // Step 1: Basic Details State
   // -------------------------------------------------------------
-  const [ownerName, setOwnerName] = useState("");
-  const [mobile, setMobile] = useState("");
+  const [ownerName, setOwnerName] = useState(storeUserName || "");
+  const [mobile, setMobile] = useState(storeMobile || "");
   const [alternateMobile, setAlternateMobile] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(storeEmail || "");
+
+  useEffect(() => {
+    if (storeUserName && !ownerName) setOwnerName(storeUserName);
+    if (storeMobile && !mobile) setMobile(storeMobile);
+    if (storeEmail && !email) setEmail(storeEmail);
+  }, [storeUserName, storeMobile, storeEmail]);
   const [termsAccepted, setTermsAccepted] = useState(true);
 
   // Step 1.2: OTP State

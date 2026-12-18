@@ -196,6 +196,6 @@ export const useAppVisitorStore = create<AppState>((set) => ({
       userAvatar: null,
       userMobile: null,
     });
-    await useAppVisitorStore.getState().resetVisitor();
+    // Keep visitorId intact on logout so re-login doesn't fail with "Visitor id is missing"
   },
 }));

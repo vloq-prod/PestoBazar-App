@@ -164,12 +164,6 @@ export default function CartScreen() {
   // Only redirect while the cart itself is on screen. This screen can stay mounted
   // under checkout/ordersuccess; when an order empties the cart, an unguarded
   // replace() would swap out the Order Confirmed screen instead.
-  const isFocused = useIsFocused();
-  React.useEffect(() => {
-    if (isCartEmpty && isFocused) {
-      router.replace("/(tabs)");
-    }
-  }, [isCartEmpty, isFocused, router]);
 
   const cartId =
     cartData?.data?.cart_app?.cart_id || cartData?.data?.cart?.cart_id;
