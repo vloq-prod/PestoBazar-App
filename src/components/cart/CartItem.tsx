@@ -119,27 +119,36 @@ const CartItem = ({
     currentQty === itemQty ? gstAmount : unitGst * currentQty;
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
+    <View
       style={{
         backgroundColor: "transparent",
         paddingHorizontal: spacing(14),
         paddingVertical: spacing(10),
       }}
-      onPress={() => {
-        triggerHaptic(30);
-        router.push({
-          pathname: "/(stack)/products/[slug]",
-          params: {
-            slug: item.slug,
-            id: item.variation_id,
-            product_name: item.name,
-          },
-        });
-      }}
     >
       <View style={{ flexDirection: "row", gap: spacing(12), alignItems: "center" }}>
-        {/* Image */}
+        {/* Left Side: Image & Content (navigates to product details) */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          style={{
+            flex: 1,
+            flexDirection: "row",
+            gap: spacing(12),
+            alignItems: "center",
+          }}
+          onPress={() => {
+            triggerHaptic(30);
+            router.push({
+              pathname: "/(stack)/products/[slug]",
+              params: {
+                slug: item.slug,
+                id: item.variation_id,
+                product_name: item.name,
+              },
+            });
+          }}
+        >
+          {/* Image */}
         <View
           style={{
             width: imageSize,
@@ -196,7 +205,8 @@ const CartItem = ({
               {isB2B ? `₹${cartMoney(unitPriceExclGst)}` : ""}
             </Text>
           ) : null}
-        </View>
+          </View>
+        </TouchableOpacity>
 
         {/* Right Action & Price Column */}
         <View style={{ alignItems: "flex-end", gap: spacing(8) }}>
@@ -354,7 +364,7 @@ const CartItem = ({
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 

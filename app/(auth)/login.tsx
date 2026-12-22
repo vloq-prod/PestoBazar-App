@@ -82,7 +82,7 @@ const { width: WIN_W, height: WIN_H } = Dimensions.get("window");
 const SCREEN_WIDTH = Math.min(WIN_W, WIN_H);
 const SCREEN_HEIGHT = Math.max(WIN_W, WIN_H);
 const CAROUSEL_HEIGHT = Math.round(
-  SCREEN_HEIGHT < 700 ? SCREEN_HEIGHT * 0.52 : SCREEN_HEIGHT * 0.58,
+  Math.min(SCREEN_WIDTH * (1440 / 1080), SCREEN_HEIGHT * 0.62),
 );
 const BRAND_RED = "#EF4F5F";
 
@@ -489,7 +489,7 @@ export default function Login() {
                   item.type === "remote" ? { uri: item.uri } : item.source
                 }
                 style={styles.bannerImage}
-                contentFit="cover"
+                contentFit="contain"
                 transition={250}
                 cachePolicy="memory-disk"
               />
@@ -539,7 +539,7 @@ export default function Login() {
         style={[
           styles.bottomSection,
           {
-            top: isKeyboardVisible ? undefined : CAROUSEL_HEIGHT - 28,
+            top: isKeyboardVisible ? undefined : CAROUSEL_HEIGHT,
             bottom: isKeyboardVisible
               ? keyboardHeight + (Platform.OS === "android" ? insets.bottom : 0)
               : 0,

@@ -12,7 +12,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
+  withTiming,
+  Easing,
   interpolate,
   Extrapolation,
 } from "react-native-reanimated";
@@ -93,112 +94,53 @@ const CategorySidebarItem = React.memo(
     const activeGlow = useSharedValue(isActive ? 1 : 0);
 
     useEffect(() => {
-      flipProgress.value = withSpring(isActive && hasFlipImage ? 1 : 0, {
-        damping: 14,
-        stiffness: 110,
-        mass: 0.75,
+      flipProgress.value = withTiming(isActive && hasFlipImage ? 1 : 0, {
+        duration: 420,
+        easing: Easing.inOut(Easing.quad),
       });
-      activeGlow.value = withSpring(isActive ? 1 : 0, {
-        damping: 16,
-        stiffness: 120,
+      activeGlow.value = withTiming(isActive ? 1 : 0, {
+        duration: 420,
+        easing: Easing.inOut(Easing.quad),
       });
     }, [isActive, hasFlipImage, flipProgress, activeGlow]);
 
     const wrapperStyle = useAnimatedStyle(() => ({
-      transform: [
-        {
-          scale: interpolate(
-            activeGlow.value,
-            [0, 1],
-            [0.94, 1.02],
-            Extrapolation.CLAMP,
-          ),
-        },
-      ],
+      transform: [{ scale: 1 }],
     }));
 
     const frontStyle = useAnimatedStyle(() => {
-      const rotateYVal = interpolate(
-        flipProgress.value,
-        [0, 1],
-        [0, 180],
-        Extrapolation.CLAMP,
-      );
-      const rotateZVal = interpolate(
+      const scaleXVal = interpolate(
         flipProgress.value,
         [0, 0.5, 1],
-        [0, -10, 0],
+        [1, 0, 0],
         Extrapolation.CLAMP,
       );
 
-      if (flipProgress.value <= 0.001) {
-        return {
-          transform: [],
-          backfaceVisibility: "hidden",
-          opacity: 1,
-          zIndex: 2,
-        };
-      }
-
       return {
-        transform: [
-          { perspective: 1200 },
-          { rotateY: `${rotateYVal}deg` },
-          { rotateZ: `${rotateZVal}deg` },
-        ],
-        backfaceVisibility: "hidden",
+        transform: [{ scaleX: scaleXVal }],
         opacity: flipProgress.value < 0.5 ? 1 : 0,
         zIndex: flipProgress.value < 0.5 ? 2 : 1,
       };
     });
 
     const backStyle = useAnimatedStyle(() => {
-      const rotateYVal = interpolate(
-        flipProgress.value,
-        [0, 1],
-        [180, 360],
-        Extrapolation.CLAMP,
-      );
-      const rotateZVal = interpolate(
+      const scaleXVal = interpolate(
         flipProgress.value,
         [0, 0.5, 1],
-        [0, 10, 0],
+        [0, 0, 1],
         Extrapolation.CLAMP,
       );
 
-      if (flipProgress.value >= 0.999) {
-        return {
-          transform: [],
-          backfaceVisibility: "hidden",
-          opacity: 1,
-          zIndex: 2,
-        };
-      }
-
       return {
-        transform: [
-          { perspective: 1200 },
-          { rotateY: `${rotateYVal}deg` },
-          { rotateZ: `${rotateZVal}deg` },
-        ],
-        backfaceVisibility: "hidden",
+        transform: [{ scaleX: scaleXVal }],
         opacity: flipProgress.value >= 0.5 ? 1 : 0,
         zIndex: flipProgress.value >= 0.5 ? 2 : 1,
       };
     });
 
-    const avatarPopStyle = useAnimatedStyle(() => {
-      const scaleVal = interpolate(
-        activeGlow.value,
-        [0, 1],
-        [1, 1.08],
-        Extrapolation.CLAMP,
-      );
-
-      return {
-        transform: [{ scale: scaleVal }],
-      };
-    });
+    const avatarPopStyle = useAnimatedStyle(() => ({
+      transform: [{ scale: 1 }],
+    }));
 
 
 
@@ -255,6 +197,7 @@ const CategorySidebarItem = React.memo(
                       source={{ uri: normalImage }}
                       style={styles.avatar}
                       contentFit="cover"
+                      allowDownscaling={false}
                     />
                   </Animated.View>
 
@@ -269,6 +212,7 @@ const CategorySidebarItem = React.memo(
                       source={{ uri: flipImage! }}
                       style={styles.avatar}
                       contentFit="cover"
+                      allowDownscaling={false}
                     />
                   </Animated.View>
                 </>
@@ -277,6 +221,7 @@ const CategorySidebarItem = React.memo(
                   source={{ uri: normalImage }}
                   style={styles.avatar}
                   contentFit="cover"
+                  allowDownscaling={false}
                 />
               ) : (
                 <LayoutGrid

@@ -91,6 +91,7 @@ export default function CartScreen() {
   const { visitorId, userId } = useAppVisitorStore((state) => state);
 
   const router = useRouter();
+  const isFocused = useIsFocused();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const { mutate: removePromo, isPending: isRemovingPromo } =
@@ -164,6 +165,11 @@ export default function CartScreen() {
   // Only redirect while the cart itself is on screen. This screen can stay mounted
   // under checkout/ordersuccess; when an order empties the cart, an unguarded
   // replace() would swap out the Order Confirmed screen instead.
+  React.useEffect(() => {
+    if (isFocused && isCartEmpty) {
+      router.replace("/(tabs)");
+    }
+  }, [isFocused, isCartEmpty, router]);
 
   const cartId =
     cartData?.data?.cart_app?.cart_id || cartData?.data?.cart?.cart_id;
@@ -413,10 +419,6 @@ export default function CartScreen() {
       });
     }
   };
-
-  if (isCartEmpty) {
-    return null;
-  }
 
   // Stale empty cache while a refetch is in flight: show skeletons, not "cart is empty".
   const showCartSkeleton =

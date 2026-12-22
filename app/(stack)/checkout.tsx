@@ -222,6 +222,17 @@ export default function Checkout() {
   const { mutate: checkoutMutate, isPending, data, error } = useCheckout();
   const { data: addressData } = useAddress({ user_id: userId! });
   const { mutate: shippingMutate, data: shippingData } = useShipping();
+  const [cachedShippingData, setCachedShippingData] = useState<any>(null);
+
+  useEffect(() => {
+    if (shippingData?.data?.cart) {
+      setCachedShippingData(shippingData);
+    }
+  }, [shippingData]);
+
+  const activeShippingData = shippingData?.data?.cart
+    ? shippingData
+    : cachedShippingData;
   const { mutate: validateCartMutate, isPending: isValidatingCart } =
     useValidateCart();
   const { mutate: validatePincodeMutate, isPending: isValidatingPincode } =
@@ -707,10 +718,10 @@ export default function Checkout() {
 
   // ── All derived data ─────────────────────────────────────────────────────
   const cart = data?.data?.cart_app;
-  const shippingCart = shippingData?.data?.cart;
+  const shippingCart = activeShippingData?.data?.cart;
   // The shipping API returns order_summary next to `cart` (data.order_summary), not inside it.
   const orderSummary =
-    shippingData?.data?.order_summary ||
+    activeShippingData?.data?.order_summary ||
     shippingCart?.order_summary ||
     data?.data?.order_summary;
 

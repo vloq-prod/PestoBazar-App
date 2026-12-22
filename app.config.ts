@@ -6,7 +6,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "Pestobazaar",
   owner: "vloq",
   slug: "pestobazaar",
-  version: "2.3.8",
+  version: "2.3.9",
   orientation: "default",
 
   // @ts-ignore
@@ -101,7 +101,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   android: {
     package: "com.pestobazaar.app",
-    versionCode: 24,
+    versionCode: 26,
 
     permissions: [
       "INTERNET",
@@ -142,7 +142,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     eas: {
       projectId: "2ea7e59d-1026-4072-9292-9d1b8acf2fab",
     },
-    app_version: "2.3.8",
+    app_version: "2.3.9",
     app_code: 23,
   },
 });
