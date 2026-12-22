@@ -360,8 +360,7 @@ const OrderDetails = () => {
   const isB2B = Boolean(
     orderData?.order?.b2b_order == 1 ||
     orderData?.order?.b2b_order === "1" ||
-    orderData?.order?.b2b_order === true ||
-    orderData?.b2b_summary
+    orderData?.order?.b2b_order === true
   );
 
   const b2bSummary = orderData?.b2b_summary;

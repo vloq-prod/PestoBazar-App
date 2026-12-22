@@ -45,8 +45,7 @@ const OrderItemCard = ({
   const isB2B = Boolean(
     orderData?.order?.b2b_order == 1 ||
     orderData?.order?.b2b_order === "1" ||
-    orderData?.order?.b2b_order === true ||
-    item.price_exclusive_gst_amount !== undefined
+    orderData?.order?.b2b_order === true
   );
 
   const imageUri = getImageUrl(item.main_image || item.s3_image_path);

@@ -383,12 +383,7 @@ const ReturnProductsScreen = () => {
   const isB2B = Boolean(
     orderData?.order?.b2b_order == 1 ||
     orderData?.order?.b2b_order === "1" ||
-    orderData?.order?.b2b_order === true ||
-    orderData?.b2b_summary ||
-    orderData?.order_detail?.some(
-      (it: any) =>
-        it.price_exclusive_gst_amount !== undefined || it.is_b2b_user === "Yes",
-    ),
+    orderData?.order?.b2b_order === true
   );
 
   // Video State

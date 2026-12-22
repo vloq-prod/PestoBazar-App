@@ -515,7 +515,7 @@ export default function Login() {
           <View style={styles.paginationPill}>
             {carouselItems.map((item, i) => (
               <CarouselDot
-                key={item.id}
+                key={`${item.id}-${i}`}
                 index={i}
                 progress={progress}
                 total={carouselItems.length}
