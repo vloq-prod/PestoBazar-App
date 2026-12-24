@@ -1690,6 +1690,15 @@ export default function Checkout() {
                   }}
                 >
                   Promo Discount
+                  {(cart?.promo_code ||
+                    cart?.promo_code_details?.promo_code ||
+                    orderSummary?.promo_code)
+                    ? ` (${
+                        cart?.promo_code ||
+                        cart?.promo_code_details?.promo_code ||
+                        orderSummary?.promo_code
+                      })`
+                    : ""}
                 </Text>
                 <Text
                   style={{
@@ -1863,6 +1872,15 @@ export default function Checkout() {
                 >
                   Grand Total
                 </Text>
+                <Text
+                  style={{
+                    fontFamily: "Poppins_400Regular",
+                    fontSize: font(10.5),
+                    color: colors.textSecondary,
+                  }}
+                >
+                  Inclusive of all taxes
+                </Text>
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 <Text
@@ -1876,6 +1894,46 @@ export default function Checkout() {
                 </Text>
               </View>
             </View>
+
+            {(() => {
+              const youSaved =
+                parsePrice(
+                  (cart as any)?.you_save ??
+                    orderSummary?.you_save ??
+                    orderSummary?.total_discount ??
+                    (cart as any)?.total_discount,
+                ) ||
+                parsePrice(
+                  orderSummary?.coupon_discount ?? cart?.promo_discount_amount,
+                ) +
+                  parsePrice(
+                    orderSummary?.b2b_discount ??
+                      cart?.b2b_cart_discount?.discount_amount,
+                  );
+              if (youSaved <= 0) return null;
+              return (
+                <View
+                  style={{
+                    marginTop: spacing(10),
+                    backgroundColor: "#ECFDF5",
+                    borderRadius: spacing(8),
+                    paddingVertical: spacing(8),
+                    paddingHorizontal: spacing(12),
+                    alignItems: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: "Poppins_600SemiBold",
+                      fontSize: font(12),
+                      color: "#059669",
+                    }}
+                  >
+                    You saved ₹{youSaved.toFixed(2)} on this order
+                  </Text>
+                </View>
+              );
+            })()}
           </View>
         </View>
       </ScrollView>
