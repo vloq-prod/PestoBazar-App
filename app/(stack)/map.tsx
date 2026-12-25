@@ -22,19 +22,11 @@ import { MapPin, LocateFixed, Search, AlertCircle, ArrowLeft } from "lucide-reac
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { useMapStore } from "../../src/store/mapStore";
-
-// ── Helper ───────────────────────────────────────────────────────────────────
-const buildAddress = (item: Location.LocationGeocodedAddress) =>
-  [
-    item.name,
-    item.street,
-    item.subregion,
-    item.city,
-    item.region,
-    item.postalCode,
-  ]
-    .filter(Boolean)
-    .join(", ");
+import {
+  fetchReliableCurrentLocation,
+  reverseGeocodeCoords,
+} from "../../src/utils/locationService";
+import type { NormalizedAddress } from "../../src/utils/addressFormatter";
 
 const DEFAULT_COORDS = { latitude: 19.076, longitude: 72.8777 };
 
@@ -53,6 +45,8 @@ const MapScreen = () => {
   const isMounted = useRef(true);
 
   const [selectedAddress, setSelectedAddress] = useState("");
+  const [normalizedAddress, setNormalizedAddress] =
+    useState<NormalizedAddress | null>(null);
   const [selectedCoords, setSelectedCoords] = useState(DEFAULT_COORDS);
   const [searchVisible, setSearchVisible] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -62,6 +56,8 @@ const MapScreen = () => {
   // ── Refs for tracking ──────────────────────────────────────────────────────
   const isMoving = useRef(false);
   const geocodeTimeout = useRef<NodeJS.Timeout | null>(null);
+  const geocodeAbortRef = useRef<AbortController | null>(null);
+  const geocodeRequestId = useRef(0);
   const lastGeocodedCoords = useRef({ latitude: 0, longitude: 0 });
 
   // ── Cleanup ─────────────────────────────────────────────────────────────────
@@ -70,6 +66,7 @@ const MapScreen = () => {
     return () => {
       isMounted.current = false;
       if (geocodeTimeout.current) clearTimeout(geocodeTimeout.current);
+      if (geocodeAbortRef.current) geocodeAbortRef.current.abort();
     };
   }, []);
 
@@ -77,17 +74,30 @@ const MapScreen = () => {
   const reverseGeocode = useCallback(
     async (latitude: number, longitude: number) => {
       if (!isMounted.current) return;
+      if (geocodeAbortRef.current) {
+        geocodeAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      geocodeAbortRef.current = controller;
+      const reqId = ++geocodeRequestId.current;
+
       try {
-        const result = await Location.reverseGeocodeAsync({
+        const normalized = await reverseGeocodeCoords(
           latitude,
           longitude,
-        });
-        if (isMounted.current && result && result.length > 0) {
-          const addr = buildAddress(result[0]);
-          setSelectedAddress(addr);
+          controller.signal,
+        );
+        if (
+          isMounted.current &&
+          !controller.signal.aborted &&
+          reqId === geocodeRequestId.current &&
+          normalized
+        ) {
+          setNormalizedAddress(normalized);
+          setSelectedAddress(normalized.formattedAddress);
           lastGeocodedCoords.current = { latitude, longitude };
         }
-      } catch (err) {
+      } catch {
         // geocode error
       }
     },
@@ -122,58 +132,35 @@ const MapScreen = () => {
   useEffect(() => {
     (async () => {
       try {
-        const { status: existingStatus } =
-          await Location.getForegroundPermissionsAsync();
-
-        let finalStatus = existingStatus;
-        if (existingStatus !== "granted") {
-          const { status } = await Location.requestForegroundPermissionsAsync();
-          finalStatus = status;
-        }
-
-        if (finalStatus !== "granted") {
-          if (isMounted.current) setIsInitializing(false);
-          return;
-        }
-
-        const loc = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-
-        const { latitude, longitude } = loc.coords;
+        const loc = await fetchReliableCurrentLocation();
+        const { latitude, longitude } = loc;
         if (isMounted.current) {
           setSelectedCoords({ latitude, longitude });
           flyTo(latitude, longitude);
           await reverseGeocode(latitude, longitude);
         }
-      } catch (err) {
-        // initial position error
+      } catch {
+        // Permission denied, GPS disabled, or unavailable — user can still search or pan manually
       } finally {
         if (isMounted.current) setIsInitializing(false);
       }
     })();
-  }, []);
+  }, [flyTo, reverseGeocode]);
 
   // ── "Current Location" button handler ──────────────────────────────────────
   const handleCurrentLocation = useCallback(async () => {
     if (isLocating) return;
     setIsLocating(true);
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        return;
-      }
-      const loc = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
-      const { latitude, longitude } = loc.coords;
+      const loc = await fetchReliableCurrentLocation();
+      const { latitude, longitude } = loc;
       if (isMounted.current) {
         setSelectedCoords({ latitude, longitude });
         flyTo(latitude, longitude);
         await reverseGeocode(latitude, longitude);
       }
-    } catch (err) {
-      // manual location error
+    } catch {
+      // Handled gracefully; user can still search or pan manually
     } finally {
       if (isMounted.current) setIsLocating(false);
     }
@@ -181,10 +168,12 @@ const MapScreen = () => {
 
   // ── Address display helpers ─────────────────────────────────────────────────
   const parts = selectedAddress ? selectedAddress.split(",") : [];
-  const title = parts.length ? parts[0] : "Selected Location";
-  const subtitle = parts.length
-    ? parts.slice(1).join(",")
-    : "Choose your address";
+  const title =
+    normalizedAddress?.primaryAddress ||
+    (parts.length ? parts[0].trim() : "Selected Location");
+  const subtitle =
+    normalizedAddress?.secondaryAddress ||
+    (parts.length > 1 ? parts.slice(1).join(", ").trim() : "Choose your address");
 
   // ── Confirm handler ─────────────────────────────────────────────────────────
   const handleConfirm = useCallback(() => {
@@ -192,6 +181,7 @@ const MapScreen = () => {
       address: selectedAddress,
       latitude: selectedCoords.latitude,
       longitude: selectedCoords.longitude,
+      normalized: normalizedAddress,
     });
     if (from === "address" || from === "checkout") {
       router.replace({
@@ -201,7 +191,7 @@ const MapScreen = () => {
     } else {
       router.back();
     }
-  }, [selectedAddress, selectedCoords, from, type]);
+  }, [selectedAddress, normalizedAddress, selectedCoords, from, type]);
 
   return (
     <View style={styles.container}>
@@ -373,6 +363,7 @@ const MapScreen = () => {
       {/* ── Search Modal ── */}
       <SearchLocationModal
         visible={searchVisible}
+        currentCoords={selectedCoords}
         onClose={() => setSearchVisible(false)}
         onSelectLocation={(location) => {
           if (location.latitude != null && location.longitude != null) {
@@ -380,7 +371,11 @@ const MapScreen = () => {
               latitude: location.latitude,
               longitude: location.longitude,
             };
-            setSelectedAddress(location.address || "");
+            lastGeocodedCoords.current = newCoords;
+            setNormalizedAddress(location.normalized ?? null);
+            setSelectedAddress(
+              location.normalized?.formattedAddress || location.address || "",
+            );
             setSelectedCoords(newCoords);
             flyTo(newCoords.latitude, newCoords.longitude, 17);
           }

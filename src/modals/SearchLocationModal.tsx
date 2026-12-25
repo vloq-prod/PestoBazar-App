@@ -19,30 +19,51 @@ import * as Location from "expo-location";
 
 import { useTheme } from "../theme";
 import { useResponsive } from "../utils/useResponsive";
+import {
+  NormalizedAddress,
+  normalizeGoogleAddress,
+} from "../utils/addressFormatter";
+import {
+  fetchReliableCurrentLocation,
+  reverseGeocodeCoords,
+} from "../utils/locationService";
 
 type Props = {
   visible: boolean;
   onClose: () => void;
+  currentCoords?: { latitude: number; longitude: number };
   onSelectLocation: (data: {
     address: string;
     latitude: number;
     longitude: number;
     placeId: string;
+    normalized?: NormalizedAddress | null;
   }) => void;
 };
 
 type PlaceItem = {
   description: string;
   place_id: string;
+  structured_formatting?: {
+    main_text: string;
+    secondary_text?: string;
+  };
 };
 
-const SearchLocationModal = ({ visible, onClose, onSelectLocation }: Props) => {
+const SearchLocationModal = ({
+  visible,
+  onClose,
+  currentCoords,
+  onSelectLocation,
+}: Props) => {
   const { colors } = useTheme();
   const { font, spacing } = useResponsive();
   const insets = useSafeAreaInsets();
 
   const inputRef = useRef<TextInput>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const searchSeqRef = useRef(0);
 
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<PlaceItem[]>([]);
@@ -55,6 +76,9 @@ const SearchLocationModal = ({ visible, onClose, onSelectLocation }: Props) => {
       }, 350);
 
       return () => clearTimeout(t);
+    } else {
+      if (abortRef.current) abortRef.current.abort();
+      if (debounceRef.current) clearTimeout(debounceRef.current);
     }
   }, [visible]);
 
@@ -64,34 +88,58 @@ const SearchLocationModal = ({ visible, onClose, onSelectLocation }: Props) => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
 
     if (text.trim().length < 2) {
       setResults([]);
+      setLoading(false);
       return;
     }
 
     debounceRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const reqId = ++searchSeqRef.current;
+
       try {
         setLoading(true);
+
+        const params: Record<string, string | number> = {
+          input: text.trim(),
+          key: process.env.EXPO_PUBLIC_GOOGLE_MAP_API_KEY || "",
+          language: "en",
+          components: "country:in",
+        };
+
+        if (currentCoords?.latitude && currentCoords?.longitude) {
+          params.location = `${currentCoords.latitude},${currentCoords.longitude}`;
+          params.radius = 50000;
+        }
 
         const res = await axios.get(
           "https://maps.googleapis.com/maps/api/place/autocomplete/json",
           {
-            params: {
-              input: text,
-              key: process.env.EXPO_PUBLIC_GOOGLE_MAP_API_KEY,
-              language: "en",
-              components: "country:in",
-            },
+            params,
+            signal: controller.signal,
+            timeout: 8000,
           },
         );
 
-        setResults(res.data.predictions || []);
+        if (!controller.signal.aborted && reqId === searchSeqRef.current) {
+          setResults(res.data.predictions || []);
+        }
       } catch (error) {
+        if (!axios.isCancel(error) && reqId === searchSeqRef.current) {
+          setResults([]);
+        }
       } finally {
-        setLoading(false);
+        if (reqId === searchSeqRef.current) {
+          setLoading(false);
+        }
       }
-    }, 400);
+    }, 350);
   };
 
   const handleSelect = async (item: PlaceItem) => {
@@ -103,24 +151,31 @@ const SearchLocationModal = ({ visible, onClose, onSelectLocation }: Props) => {
         {
           params: {
             place_id: item.place_id,
+            fields: "name,formatted_address,address_components,geometry",
             key: process.env.EXPO_PUBLIC_GOOGLE_MAP_API_KEY,
           },
+          timeout: 8000,
         },
       );
 
       const data = res.data.result;
+      const lat = data.geometry.location.lat;
+      const lng = data.geometry.location.lng;
+      const normalized = normalizeGoogleAddress(data, lat, lng);
 
       onSelectLocation({
-        address: data.formatted_address,
-        latitude: data.geometry.location.lat,
-        longitude: data.geometry.location.lng,
+        address: normalized.formattedAddress || data.formatted_address,
+        latitude: lat,
+        longitude: lng,
         placeId: item.place_id,
+        normalized,
       });
 
       setSearch("");
       setResults([]);
       onClose();
-    } catch (error) {
+    } catch {
+      // Ignore error
     } finally {
       setLoading(false);
     }
@@ -129,46 +184,32 @@ const SearchLocationModal = ({ visible, onClose, onSelectLocation }: Props) => {
   const handleCurrentLocation = async () => {
     try {
       setLoading(true);
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        return;
-      }
+      const loc = await fetchReliableCurrentLocation();
+      const normalized = await reverseGeocodeCoords(loc.latitude, loc.longitude);
 
-      const location = await Location.getCurrentPositionAsync({});
-      const { latitude, longitude } = location.coords;
-
-      const res = await axios.get(
-        "https://maps.googleapis.com/maps/api/geocode/json",
-        {
-          params: {
-            latlng: `${latitude},${longitude}`,
-            key: process.env.EXPO_PUBLIC_GOOGLE_MAP_API_KEY,
-          },
-        }
-      );
-
-      const data = res.data.results[0];
-      if (data) {
-        onSelectLocation({
-          address: data.formatted_address,
-          latitude,
-          longitude,
-          placeId: data.place_id,
-        });
-        setSearch("");
-        setResults([]);
-        onClose();
-      }
-    } catch (error) {
+      onSelectLocation({
+        address: normalized?.formattedAddress || "",
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        placeId: "current_location",
+        normalized,
+      });
+      setSearch("");
+      setResults([]);
+      onClose();
+    } catch {
+      // Handled gracefully
     } finally {
       setLoading(false);
     }
   };
-
   const renderItem = ({ item }: { item: PlaceItem }) => {
     const parts = item.description.split(",");
-    const title = parts[0];
-    const subtitle = parts.slice(1).join(",");
+    const title =
+      item.structured_formatting?.main_text || parts[0]?.trim() || "";
+    const subtitle =
+      item.structured_formatting?.secondary_text ||
+      parts.slice(1).join(",").trim();
 
     return (
       <TouchableOpacity

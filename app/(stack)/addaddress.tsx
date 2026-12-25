@@ -547,7 +547,9 @@ export default function AddAddress() {
   const { spacing, font } = useResponsive();
   const { type, id } = useLocalSearchParams<{ type: string; id?: string }>();
 
-  const { userName, userId } = useAppVisitorStore((state) => state);
+  const { userName, userId, userMobile, userEmail } = useAppVisitorStore(
+    (state) => state,
+  );
   const { pincode } = useDeliveryStore();
 
   const { data: addressData } = useAddress({ user_id: userId! });
@@ -570,8 +572,8 @@ export default function AddAddress() {
   // ── Form State ─────────────────────────────────────────────
   const [form, setForm] = useState({
     full_name: userName || "",
-    number: "",
-    email: "",
+    number: userMobile || "",
+    email: userEmail || "",
     building: "",
     area: "",
     address: "",
@@ -626,25 +628,38 @@ export default function AddAddress() {
 
   useEffect(() => {
     if (selectedLocation) {
-      const fullAddress = String(selectedLocation.address);
+      const norm = selectedLocation.normalized;
+      if (norm) {
+        const areaText =
+          [norm.building, norm.street, norm.sublocality, norm.locality]
+            .filter(Boolean)
+            .join(", ") ||
+          norm.primaryAddress ||
+          selectedLocation.address;
 
-      const parts = fullAddress.split(",").map((item) => item.trim());
+        setForm((prev) => ({
+          ...prev,
+          area: areaText,
+          city: norm.city || norm.district || prev.city,
+          pincode: norm.pincode || prev.pincode,
+          address: "",
+        }));
+      } else {
+        const fullAddress = String(selectedLocation.address);
+        const parts = fullAddress.split(",").map((item) => item.trim());
+        const city = parts.length >= 2 ? parts[parts.length - 3] : "";
+        const pincodeMatch = fullAddress.match(/\b\d{6}\b/);
+        const pincode = pincodeMatch ? pincodeMatch[0] : "";
+        const cleanAddress = parts.slice(0, parts.length - 3).join(", ");
 
-      const city = parts.length >= 2 ? parts[parts.length - 3] : "";
-
-      const pincodeMatch = fullAddress.match(/\b\d{6}\b/);
-
-      const pincode = pincodeMatch ? pincodeMatch[0] : "";
-
-      const cleanAddress = parts.slice(0, parts.length - 3).join(", ");
-
-      setForm((prev) => ({
-        ...prev,
-        area: cleanAddress || fullAddress,
-        city: city,
-        pincode: pincode,
-        address: "",
-      }));
+        setForm((prev) => ({
+          ...prev,
+          area: cleanAddress || fullAddress,
+          city: city,
+          pincode: pincode,
+          address: "",
+        }));
+      }
 
       clearSelectedLocation();
     }
