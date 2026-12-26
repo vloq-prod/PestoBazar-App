@@ -169,20 +169,17 @@ export const normalizeGoogleAddress = (
   const street = [streetNumber, route].filter(Boolean).join(" ");
 
   const rawName = cleanAddressPart(result.name);
-  const premise = getComp("premise", "subpremise", "establishment", "point_of_interest");
+  const premise = getComp("premise", "subpremise");
   const building =
     rawName && !isPlusCode(rawName) && rawName.toLowerCase() !== route.toLowerCase()
       ? rawName
       : premise;
 
   const landmark = getComp("landmark", "point_of_interest", "neighborhood");
-  const sublocality = getComp(
-    "sublocality_level_2",
-    "sublocality_level_1",
-    "sublocality",
-    "neighborhood",
-  );
-  const locality = getComp("locality", "sublocality_level_1");
+  const sublocality2 = getComp("sublocality_level_2", "neighborhood");
+  const sublocality1 = getComp("sublocality_level_1", "sublocality");
+  const sublocality = sublocality2 || sublocality1;
+  const locality = sublocality1 || getComp("locality");
   const city =
     getComp("locality") ||
     getComp("administrative_area_level_3") ||

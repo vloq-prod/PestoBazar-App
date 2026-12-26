@@ -173,13 +173,25 @@ export const reverseGeocodeCoords = async (
 
       const results: GoogleGeocodeResult[] = res.data?.results || [];
       if (results.length > 0) {
-        // Prefer the most specific result that isn't a pure plus_code
-        const best =
-          results.find(
-            (r) =>
-              !r.types?.includes("plus_code") &&
-              !isPlusCode(r.formatted_address),
-          ) || results[0];
+        const scoreResult = (r: GoogleGeocodeResult): number => {
+          if (r.types?.includes("plus_code") || isPlusCode(r.formatted_address)) {
+            return -10;
+          }
+          let score = 0;
+          if (r.types?.includes("premise") || r.types?.includes("subpremise")) score += 5;
+          if (r.types?.includes("street_address")) score += 4;
+          if (r.types?.includes("route")) score += 3;
+          if (r.address_components?.some((c) => c.types.includes("premise") || c.types.includes("subpremise"))) {
+            score += 4;
+          }
+          if (r.address_components?.some((c) => c.types.includes("postal_code"))) {
+            score += 1;
+          }
+          return score;
+        };
+
+        const sorted = [...results].sort((a, b) => scoreResult(b) - scoreResult(a));
+        const best = sorted[0];
         return normalizeGoogleAddress(best, latitude, longitude);
       }
     } catch (err) {

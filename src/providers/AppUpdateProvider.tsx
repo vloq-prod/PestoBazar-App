@@ -10,6 +10,7 @@ import { AppState, AppStateStatus } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { checkAppUpdateApi } from "../api/appVersion.api";
 import { AppUpdateModal } from "../components/common/AppUpdateModal";
+import { CongratulationsModal } from "../components/common/CongratulationsModal";
 import type { AppUpdateData } from "../types/appVersion.types";
 
 const SNOOZE_KEY = "PESTOBAZAAR_APP_UPDATE_SNOOZED_AT";
@@ -35,6 +36,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [updateData, setUpdateData] = useState<AppUpdateData | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [congratsVisible, setCongratsVisible] = useState(true);
   const [isChecking, setIsChecking] = useState(false);
 
   const lastCheckedAt = useRef<number>(0);
@@ -134,6 +136,10 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({
         visible={modalVisible}
         data={updateData}
         onDismiss={handleDismiss}
+      />
+      <CongratulationsModal
+        visible={congratsVisible}
+        onClose={() => setCongratsVisible(false)}
       />
     </AppUpdateContext.Provider>
   );

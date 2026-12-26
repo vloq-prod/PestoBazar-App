@@ -6,6 +6,7 @@ import {
   StatusBar,
   TouchableOpacity,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import {
   SafeAreaView,
@@ -18,7 +19,13 @@ import { useTheme } from "../../src/theme";
 import { useResponsive } from "../../src/utils/useResponsive";
 import AppNavbar from "../../src/components/comman/AppNavbar";
 import SearchLocationModal from "../../src/modals/SearchLocationModal";
-import { MapPin, LocateFixed, Search, AlertCircle, ArrowLeft } from "lucide-react-native";
+import {
+  MapPin,
+  LocateFixed,
+  Search,
+  AlertCircle,
+  ArrowLeft,
+} from "lucide-react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { useMapStore } from "../../src/store/mapStore";
@@ -58,6 +65,7 @@ const MapScreen = () => {
   const geocodeTimeout = useRef<NodeJS.Timeout | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
   const geocodeRequestId = useRef(0);
+  const skipNextReverseGeocodeRef = useRef(false);
   const lastGeocodedCoords = useRef({ latitude: 0, longitude: 0 });
 
   // ── Cleanup ─────────────────────────────────────────────────────────────────
@@ -106,10 +114,10 @@ const MapScreen = () => {
 
   // ── Move camera to coords ───────────────────────────────────────────────────
   const flyTo = useCallback(
-    (latitude: number, longitude: number, zoom = 16) => {
-      // Convert zoom to deltas roughly
-      const latDelta = 0.01 / (zoom / 16);
-      const lngDelta = 0.01 / (zoom / 16);
+    (latitude: number, longitude: number, zoom = 17.5) => {
+      // Tighter delta (~0.0025 at zoom 17.5) for building-level pin precision
+      const latDelta = 0.0025 * Math.pow(2, 17.5 - zoom);
+      const lngDelta = 0.0025 * Math.pow(2, 17.5 - zoom);
 
       setTimeout(() => {
         if (mapRef.current) {
@@ -173,7 +181,9 @@ const MapScreen = () => {
     (parts.length ? parts[0].trim() : "Selected Location");
   const subtitle =
     normalizedAddress?.secondaryAddress ||
-    (parts.length > 1 ? parts.slice(1).join(", ").trim() : "Choose your address");
+    (parts.length > 1
+      ? parts.slice(1).join(", ").trim()
+      : "Choose your address");
 
   // ── Confirm handler ─────────────────────────────────────────────────────────
   const handleConfirm = useCallback(() => {
@@ -195,7 +205,11 @@ const MapScreen = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor="transparent"
+        translucent
+      />
 
       {/* ── Fullscreen Map ── */}
       <View style={StyleSheet.absoluteFillObject}>
@@ -209,7 +223,11 @@ const MapScreen = () => {
 
         {mapError ? (
           <View style={styles.errorOverlay}>
-            <AlertCircle size={44} color="#EF4444" style={{ marginBottom: 12 }} />
+            <AlertCircle
+              size={44}
+              color="#EF4444"
+              style={{ marginBottom: 12 }}
+            />
             <Text style={styles.errorTitle}>Map failed to load</Text>
             <Text style={styles.errorSubtitle}>
               Please check your network connection and try again.
@@ -224,13 +242,13 @@ const MapScreen = () => {
         ) : (
           <MapView
             ref={mapRef}
-            provider={PROVIDER_GOOGLE}
+            provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
             style={StyleSheet.absoluteFillObject}
             initialRegion={{
               latitude: selectedCoords.latitude,
               longitude: selectedCoords.longitude,
-              latitudeDelta: 0.005,
-              longitudeDelta: 0.005,
+              latitudeDelta: 0.0025,
+              longitudeDelta: 0.0025,
             }}
             onMapReady={() => setIsInitializing(false)}
             onRegionChange={() => {
@@ -242,6 +260,12 @@ const MapScreen = () => {
 
               if (isMounted.current) {
                 setSelectedCoords({ latitude, longitude });
+              }
+
+              if (skipNextReverseGeocodeRef.current) {
+                skipNextReverseGeocodeRef.current = false;
+                lastGeocodedCoords.current = { latitude, longitude };
+                return;
               }
 
               if (geocodeTimeout.current) clearTimeout(geocodeTimeout.current);
@@ -290,10 +314,7 @@ const MapScreen = () => {
           onPress={() => setSearchVisible(true)}
           style={styles.floatingSearchInput}
         >
-          <Text
-            numberOfLines={1}
-            style={styles.searchInputPlaceholder}
-          >
+          <Text numberOfLines={1} style={styles.searchInputPlaceholder}>
             Search an area or address
           </Text>
           <Search size={18} color="#6B7280" />
@@ -351,12 +372,13 @@ const MapScreen = () => {
 
         <TouchableOpacity
           activeOpacity={0.9}
-          style={[styles.confirmProceedBtn, { backgroundColor: colors.primary }]}
+          style={[
+            styles.confirmProceedBtn,
+            { backgroundColor: colors.primary },
+          ]}
           onPress={handleConfirm}
         >
-          <Text style={styles.confirmProceedBtnText}>
-            Confirm & proceed
-          </Text>
+          <Text style={styles.confirmProceedBtnText}>Confirm & proceed</Text>
         </TouchableOpacity>
       </View>
 
@@ -372,12 +394,13 @@ const MapScreen = () => {
               longitude: location.longitude,
             };
             lastGeocodedCoords.current = newCoords;
+            skipNextReverseGeocodeRef.current = true;
             setNormalizedAddress(location.normalized ?? null);
             setSelectedAddress(
               location.normalized?.formattedAddress || location.address || "",
             );
             setSelectedCoords(newCoords);
-            flyTo(newCoords.latitude, newCoords.longitude, 17);
+            flyTo(newCoords.latitude, newCoords.longitude, 17.5);
           }
         }}
       />
