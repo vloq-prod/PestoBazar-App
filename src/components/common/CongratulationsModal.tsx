@@ -30,6 +30,9 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
   const { font, spacing } = useResponsive();
   const insets = useSafeAreaInsets();
 
+  return null;
+
+  /*
   return (
     <Modal
       visible={visible}
@@ -50,14 +53,14 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
         >
           <View style={styles.handle} />
 
-          {/* 70% Banner Image */}
+          {/* 70% Banner Image * /}
           <Image
             source={require("../../../assets/deal2.png")}
             style={styles.bannerImage}
             contentFit="cover"
           />
 
-          {/* Bottom Button */}
+          {/* Bottom Button * /}
           <View style={{ paddingHorizontal: spacing(20), paddingTop: spacing(16) }}>
             <TouchableOpacity
               activeOpacity={0.9}
@@ -81,6 +84,7 @@ export const CongratulationsModal: React.FC<CongratulationsModalProps> = ({
       </View>
     </Modal>
   );
+  */
 };
 
 const styles = StyleSheet.create({

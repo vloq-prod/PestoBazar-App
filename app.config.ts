@@ -6,7 +6,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "Pestobazaar",
   owner: "vloq",
   slug: "pestobazaar",
-  version: "2.3.9",
+  version: "2.3.10",
   orientation: "default",
 
   // @ts-ignore
@@ -71,7 +71,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   ios: {
     icon: "./assets/icon-ios.png",
-    buildNumber: "7",
+    buildNumber: "8",
     bundleIdentifier: "com.pestobazaar.app",
     appleTeamId: "JJ9QSJC25A",
     usesAppleSignIn: true,
@@ -101,7 +101,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   android: {
     package: "com.pestobazaar.app",
-    versionCode: 26,
+    versionCode: 28,
 
     permissions: [
       "INTERNET",
@@ -142,7 +142,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     eas: {
       projectId: "2ea7e59d-1026-4072-9292-9d1b8acf2fab",
     },
-    app_version: "2.3.9",
+    app_version: "2.3.10",
     app_code: 23,
   },
 });

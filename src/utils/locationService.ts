@@ -178,6 +178,7 @@ export const reverseGeocodeCoords = async (
             return -10;
           }
           let score = 0;
+          if (r.types?.includes("point_of_interest") || r.types?.includes("establishment")) score += 6;
           if (r.types?.includes("premise") || r.types?.includes("subpremise")) score += 5;
           if (r.types?.includes("street_address")) score += 4;
           if (r.types?.includes("route")) score += 3;
