@@ -137,10 +137,10 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({
         data={updateData}
         onDismiss={handleDismiss}
       />
-      <CongratulationsModal
+      {/* <CongratulationsModal
         visible={congratsVisible}
         onClose={() => setCongratsVisible(false)}
-      />
+      /> */}
     </AppUpdateContext.Provider>
   );
 };

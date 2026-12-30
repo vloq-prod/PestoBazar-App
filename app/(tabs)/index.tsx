@@ -33,6 +33,7 @@ import { Feather } from "@expo/vector-icons";
 import SlidingBanners from "../../src/components/home/SlidingBanners";
 import HomeScreenSkeleton from "../../src/skeleton/HomeScreenSkeleton";
 import HomeProduct from "../../src/components/home/HomeProduct";
+import { PromoBannerModal } from "../../src/components/common/PromoBannerModal";
 import CustomSections from "../../src/components/home/CustomSections";
 
 
@@ -790,6 +791,7 @@ const dedupeBanners = <T,>(list: T[]): T[] => {
 };
 
 export default function HomeScreen() {
+  const [promoVisible, setPromoVisible] = useState(true);
   const queryClient = useQueryClient();
   const isConnected = useNetworkStatus();
   const insets = useSafeAreaInsets();
@@ -989,22 +991,24 @@ export default function HomeScreen() {
     }
     setRefreshing(true);
     try {
+      // Phase 1: Critical above-the-fold data first
       await Promise.allSettled([
-        queryClient.invalidateQueries(),
-        queryClient.refetchQueries({ type: "active" }),
-        queryClient.refetchQueries({ queryKey: ["home-products"] }),
-        queryClient.refetchQueries({ queryKey: ["all-app-banners"] }),
-        queryClient.refetchQueries({ queryKey: ["app-pop-up-banner"] }),
         queryClient.refetchQueries({ queryKey: ["homepage-section-sequence"] }),
-        queryClient.refetchQueries({ queryKey: ["home-categories"] }),
-        queryClient.refetchQueries({ queryKey: ["banners"] }),
-        queryClient.refetchQueries({ queryKey: ["app-main-banner"] }),
-        queryClient.refetchQueries({ queryKey: ["app-header-banner"] }),
-        queryClient.refetchQueries({ queryKey: ["deals-of-the-day"] }),
-        queryClient.refetchQueries({ queryKey: ["featured-products"] }),
-        queryClient.refetchQueries({ queryKey: ["recently-viewed"] }),
+        queryClient.refetchQueries({ queryKey: ["all-app-banners"] }),
+        queryClient.refetchQueries({ queryKey: ["custom-category-sections"] }),
+        queryClient.refetchQueries({ queryKey: ["custom-product-sections"] }),
         queryClient.refetchQueries({ queryKey: ["cart-count"] }),
       ]);
+
+      // Phase 2: Staggered below-the-fold sections so server isn't hit with 20+ parallel DB connections
+      setTimeout(() => {
+        Promise.allSettled([
+          queryClient.refetchQueries({ queryKey: ["diy-listing"] }),
+          queryClient.refetchQueries({ queryKey: ["deals-of-the-day"] }),
+          queryClient.refetchQueries({ queryKey: ["featured-products"] }),
+          queryClient.refetchQueries({ queryKey: ["recently-viewed"] }),
+        ]);
+      }, 600);
     } catch (error) {
       console.warn("Home screen refresh error:", error);
     } finally {
@@ -1949,7 +1953,7 @@ export default function HomeScreen() {
         maxToRenderPerBatch={5}
         windowSize={5}
         updateCellsBatchingPeriod={50}
-        removeClippedSubviews={Platform.OS === "android"}
+        removeClippedSubviews={false}
       />
 
       {/* BLINKIT-STYLE TOP REFRESH SPINNER */}
@@ -1981,6 +1985,15 @@ export default function HomeScreen() {
 
       {/* FLOATING ELEMENTS (Animations Preserved) */}
       <AddToCartPreview horizontalPosition="center" />
+
+      <PromoBannerModal
+        visible={promoVisible}
+        onClose={() => setPromoVisible(false)}
+        onPressCta={() => {
+          setPromoVisible(false);
+          router.push("/(stack)/deals");
+        }}
+      />
     </View>
   );
 }
