@@ -26,6 +26,7 @@ interface AppPromotionResponse {
     image_url?: string | null;
     start_date?: string | null;
     end_date?: string | null;
+    promo_coupon_used?: boolean;
   };
 }
 
@@ -117,10 +118,11 @@ export const PromoBannerModal: React.FC<PromoBannerModalProps> = ({
   };
 
   const { data } = useQuery({
-    queryKey: ["app-promotion-banner"],
+    queryKey: ["app-promotion-banner", userId],
     queryFn: async () => {
       const response = await apiClient.get<AppPromotionResponse>(
-        "/app-api/v1/app-promotion-banner"
+        "/app-api/v1/app-promotion-banner",
+        { params: userId ? { user_id: userId } : undefined }
       );
       return response.data;
     },
@@ -135,6 +137,7 @@ export const PromoBannerModal: React.FC<PromoBannerModalProps> = ({
     !isB2BUser &&
     Number(data?.status) === 1 &&
     Boolean(data?.data?.show) &&
+    data?.data?.promo_coupon_used !== true &&
     Boolean(imageUrl) &&
     isWithinSchedule(data?.data?.start_date, data?.data?.end_date);
 
