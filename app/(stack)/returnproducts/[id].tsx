@@ -1403,6 +1403,86 @@ const ReturnProductsScreen = () => {
             );
           })}
 
+          {/* Free Products List */}
+          {orderData?.free_product && orderData.free_product.length > 0 && (
+            <View style={{ marginTop: spacing(12) }}>
+              <SectionLabel
+                title="Free Promotional Items (Must Return)"
+                colors={colors}
+                font={font}
+              />
+              {orderData.free_product.map((freeItem: any, idx: number) => (
+                <View
+                  key={freeItem.id ?? freeItem.free_cart_item_id ?? idx}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: spacing(10),
+                    backgroundColor: colors.card,
+                    borderWidth: 1,
+                    borderColor: "#FCD34D",
+                    borderRadius: 12,
+                    padding: spacing(10),
+                    marginTop: spacing(6),
+                  }}
+                >
+                  {freeItem.main_image || freeItem.s3_image_path ? (
+                    <Image
+                      source={{ uri: freeItem.main_image || freeItem.s3_image_path }}
+                      style={{
+                        width: spacing(48),
+                        height: spacing(48),
+                        borderRadius: 8,
+                        backgroundColor: colors.backgroundgray,
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : null}
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      numberOfLines={2}
+                      style={{
+                        fontFamily: "Poppins_500Medium",
+                        fontSize: font(12.5),
+                        color: colors.text,
+                      }}
+                    >
+                      {freeItem.product_name || freeItem.name || "Free Gift"}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: "Poppins_400Regular",
+                        fontSize: font(11),
+                        color: colors.textSecondary,
+                        marginTop: 2,
+                      }}
+                    >
+                      Qty: {freeItem.qty || freeItem.quantity || 1}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      backgroundColor: "#DCFCE7",
+                      paddingHorizontal: 8,
+                      paddingVertical: 3,
+                      borderRadius: 6,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: "Poppins_600SemiBold",
+                        fontSize: font(10.5),
+                        color: "#15803D",
+                      }}
+                    >
+                      FREE
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+
           {/* Order Details (Customer Info / Addresses) Section */}
           <View style={{ marginTop: spacing(16) }}>
             <SectionLabel
@@ -1663,9 +1743,6 @@ const ReturnProductsScreen = () => {
               }}
             >
               Submit Return Request
-              {totalReturnQty > 0
-                ? ` (${totalReturnQty} ${totalReturnQty === 1 ? "Item" : "Items"})`
-                : ""}
             </Text>
           )}
         </TouchableOpacity>

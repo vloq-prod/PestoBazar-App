@@ -1,4 +1,6 @@
 import React, { useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { apiClient } from "../../src/lib/apiClient";
 import {
   View,
   Text,
@@ -178,6 +180,42 @@ export default function CartScreen() {
   const orderSummary = cartData?.data?.order_summary;
   const isFreeShipping = cartTotal?.free_shipping;
   const appliedPromo = cartTotal?.promo_code_details;
+
+  const { data: cartPromoOfferData } = useQuery({
+    queryKey: [
+      "app-promotion-banner-cart",
+      userId,
+      visitorId,
+      items?.length,
+    ],
+    queryFn: async () => {
+      const res = await apiClient.get("/app-api/v1/app-promotion-banner", {
+        params: {
+          ...(userId ? { user_id: userId } : {}),
+          ...(visitorId ? { visitor_id: visitorId } : {}),
+        },
+      });
+      console.log("[CartPromoOffer]", { userId, visitorId, res: res.data });
+      return res.data;
+    },
+    enabled: Boolean(userId || visitorId),
+    staleTime: 0,
+  });
+
+  const cartOffer = cartPromoOfferData?.data;
+  const cartOfferDiscount = Number(cartOffer?.discount_amount || 0);
+  const isWithinPromoSchedule = (() => {
+    const now = Date.now();
+    if (cartOffer?.start_date) {
+      const start = new Date(String(cartOffer.start_date).replace(" ", "T")).getTime();
+      if (!Number.isNaN(start) && now < start) return false;
+    }
+    if (cartOffer?.end_date) {
+      const end = new Date(String(cartOffer.end_date).replace(" ", "T")).getTime();
+      if (!Number.isNaN(end) && now > end) return false;
+    }
+    return true;
+  })();
   const b2bCartDiscount = cartTotal?.b2b_cart_discount;
 
   // ── B2B Status Validation (Pending applications must NOT receive B2B pricing) ──
@@ -192,7 +230,8 @@ export default function CartScreen() {
     rawB2BStatus.includes("correction") ||
     rawB2BStatus.includes("reject") ||
     b2bStatusData?.status_badge?.is_approved === false ||
-    (b2bStatusData?.has_application === true && b2bStatusData?.is_b2b_user === false);
+    (b2bStatusData?.has_application === true &&
+      b2bStatusData?.is_b2b_user === false);
 
   const isB2BApproved =
     !isB2BPendingOrUnapproved &&
@@ -210,7 +249,15 @@ export default function CartScreen() {
     );
 
   // CRITICAL: User is B2B ONLY IF their application is officially APPROVED!
-  const isB2BUser = !isB2BPendingOrUnapproved && (isB2BApproved && cartHasB2B);
+  const isB2BUser = !isB2BPendingOrUnapproved && isB2BApproved && cartHasB2B;
+  const showCartOffer =
+    !isB2BUser &&
+    !appliedPromo?.promo_code &&
+    Number(cartPromoOfferData?.status) === 1 &&
+    Boolean(cartOffer?.show_cart_offer) &&
+    cartOffer?.promo_coupon_used !== true &&
+    isWithinPromoSchedule &&
+    cartOfferDiscount > 0;
 
   const b2bDiscountAmount = parseFloat(
     String(orderSummary?.b2b_discount ?? b2bCartDiscount?.discount_amount ?? 0),
@@ -820,8 +867,12 @@ export default function CartScreen() {
                           {parseFloat(
                             String(appliedPromo.discount_amount || 0),
                           ) > 0
-                            ? `Saved ${cleanPrice(appliedPromo.discount_amount)} with ${appliedPromo.promo_code}`
-                            : `${appliedPromo.title || "Coupon"} with ${appliedPromo.promo_code}`}
+                            ? `Saved ${cleanPrice(
+                                appliedPromo.discount_amount,
+                              )} with ${appliedPromo.promo_code}`
+                            : `${appliedPromo.title || "Coupon"} with ${
+                                appliedPromo.promo_code
+                              }`}
                         </Text>
                         <View
                           style={{ flexDirection: "row", alignItems: "center" }}
@@ -1272,24 +1323,48 @@ export default function CartScreen() {
             paddingBottom: Math.max(insets.bottom),
           }}
         >
-          <View
-            style={{
-              backgroundColor: `${colors.primary}20`,
-              paddingHorizontal: 20,
-              paddingVertical: 7,
-              marginTop: 1,
-            }}
-          >
-            <Text
+          {showCartOffer && (
+            <View
               style={{
-                fontSize: 13,
-                color: colors.primary,
-                fontFamily: "Poppins_600SemiBold",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: spacing(12),
+                width: "100%",
+                backgroundColor: `${colors.primary}12`,
+                borderTopWidth: 1,
+                borderBottomWidth: 1,
+                borderColor: `${colors.primary}25`,
+                paddingHorizontal: spacing(16),
+                paddingVertical: spacing(10),
               }}
             >
-              {isFreeShipping ? "You have unlocked FREE shipping" : ""}
-            </Text>
-          </View>
+              <BadgePercent size={24} color={colors.primary} />
+
+              <View style={{ flex: 1 }}>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: font(13),
+                    color: colors.primary,
+                    fontFamily: "Poppins_700Bold",
+                  }}
+                >
+                  Save ₹{cartOfferDiscount.toFixed(2)} on your first app order
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: font(11),
+                    color: colors.textSecondary,
+                    fontFamily: "Poppins_400Regular",
+                    marginTop: 1,
+                  }}
+                >
+                  5% off items, applied automatically at checkout
+                </Text>
+              </View>
+            </View>
+          )}
 
           <View
             style={{
@@ -1307,23 +1382,54 @@ export default function CartScreen() {
                 scrollViewRef.current?.scrollToEnd({ animated: true })
               }
             >
-              <Text
+              <View
                 style={{
-                  fontSize: 22,
-                  fontWeight: "700",
-                  color: colors.text,
-                  fontFamily: "Poppins_600SemiBold",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  marginBottom: 2,
                 }}
               >
-                {cleanPrice(finalPayableAmount)}
-              </Text>
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-              >
-                <Text style={{ fontSize: 14, color: "#888", marginBottom: 2 }}>
-                  Grand Total
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    color: "#888",
+                    fontFamily: "Poppins_400Regular",
+                  }}
+                >
+                  At checkout
                 </Text>
-                <Info size={14} color={colors.textTertiary} />
+                <Info size={16} color={colors.textSecondary} />
+              </View>
+              <View
+                style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}
+              >
+                <Text
+                  style={{
+                    fontSize: 23,
+                    fontWeight: "700",
+                    color: colors.text,
+                    fontFamily: "Poppins_700Bold",
+                  }}
+                >
+                  {cleanPrice(
+                    showCartOffer
+                      ? Math.max(0, finalPayableAmount - cartOfferDiscount)
+                      : finalPayableAmount,
+                  )}
+                </Text>
+                {showCartOffer && (
+                  <Text
+                    style={{
+                      fontSize: 15,
+                      color: "#888",
+                      textDecorationLine: "line-through",
+                      fontFamily: "Poppins_400Regular",
+                    }}
+                  >
+                    {cleanPrice(finalPayableAmount)}
+                  </Text>
+                )}
               </View>
             </TouchableOpacity>
 
@@ -1426,7 +1532,11 @@ export default function CartScreen() {
                   ]}
                 >
                   {appliedPromo?.title ||
-                    `Get Upto ${cleanPrice(appliedPromo?.discount_amount || cartTotal?.promo_discount_amount || 50)} Cashback on your order`}
+                    `Get Upto ${cleanPrice(
+                      appliedPromo?.discount_amount ||
+                        cartTotal?.promo_discount_amount ||
+                        50,
+                    )} Cashback on your order`}
                 </Text>
                 <Text
                   style={[

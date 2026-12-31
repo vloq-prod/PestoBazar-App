@@ -895,9 +895,9 @@ const ReturnDetails = () => {
                         <Text style={{ fontFamily: "Poppins_500Medium", fontSize: font(12), color: colors.textSecondary }}>
                           Account Number
                         </Text>
-                        <Text style={{ fontFamily: "Poppins_600SemiBold", fontSize: font(12), color: colors.text }}>
+                        <Text style={{ fontFamily: "Poppins_600SemiBold", fontSize: font(13), letterSpacing: 1, color: colors.text }}>
                           {bank.account_number
-                            ? `${"*".repeat(Math.max(4, String(bank.account_number).length - 4))}${String(bank.account_number).slice(-4)}`
+                            ? `•••• •••• ${String(bank.account_number).slice(-4)}`
                             : "N/A"}
                         </Text>
                       </View>

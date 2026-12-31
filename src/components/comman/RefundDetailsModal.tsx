@@ -498,7 +498,8 @@ const RefundDetailsModal: React.FC<RefundDetailsModalProps> = ({
                   {chequeImage ? (
                     <View
                       style={{
-                        height: 120,
+                        width: 96,
+                        height: 96,
                         borderRadius: 12,
                         borderWidth: 1,
                         borderColor: colors.border,
@@ -511,17 +512,17 @@ const RefundDetailsModal: React.FC<RefundDetailsModalProps> = ({
                         onPress={() => setChequeImage(null)}
                         style={{
                           position: "absolute",
-                          top: 8,
-                          right: 8,
-                          width: 24,
-                          height: 24,
-                          borderRadius: 12,
-                          backgroundColor: "rgba(0,0,0,0.6)",
+                          top: 6,
+                          right: 6,
+                          width: 22,
+                          height: 22,
+                          borderRadius: 11,
+                          backgroundColor: "rgba(0,0,0,0.65)",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <X size={14} color="#fff" />
+                        <X size={13} color="#fff" />
                       </TouchableOpacity>
                     </View>
                   ) : (

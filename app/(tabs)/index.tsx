@@ -1052,13 +1052,13 @@ export default function HomeScreen() {
   const headerBannerImageUri = rawHeaderBannerUri || persistedHeaderBannerUri;
 
   const mainBannerSource = useMemo(
-    () => (mainBannerImageUri ? { uri: mainBannerImageUri } : null),
-    [mainBannerImageUri],
+    () => require("../../assets/images/home-top-header.gif"),
+    [],
   );
 
   const headerBannerSource = useMemo(
-    () => (headerBannerImageUri ? { uri: headerBannerImageUri } : null),
-    [headerBannerImageUri],
+    () => require("../../assets/images/home-bottom-header.gif"),
+    [],
   );
 
   // Show promo banner smoothly after 1 second
@@ -1734,28 +1734,18 @@ export default function HomeScreen() {
                     }
                   }}
                 >
-                  {headerBannerImageUri.toLowerCase().split("?")[0].endsWith(".svg") ? (
-                    <SvgUri
-                      key={`header-banner-svg-${headerBannerImageUri}`}
-                      uri={headerBannerImageUri}
-                      width="100%"
-                      height={HEADER_BANNER_HEIGHT}
-                      preserveAspectRatio="xMidYMin slice"
-                    />
-                  ) : (
-                    <Image
-                      key={`header-banner-${headerBannerImageUri}`}
-                      source={headerBannerSource}
-                      style={{
-                        width: "100%",
-                        height: HEADER_BANNER_HEIGHT,
-                      }}
-                      contentFit="cover"
-                      contentPosition="top"
-                      cachePolicy="memory-disk"
-                      priority="high"
-                    />
-                  )}
+                  <Image
+                    key="header-banner-hardcoded-gif"
+                    source={headerBannerSource}
+                    style={{
+                      width: "100%",
+                      height: HEADER_BANNER_HEIGHT,
+                    }}
+                    contentFit="cover"
+                    contentPosition="top"
+                    cachePolicy="memory-disk"
+                    priority="high"
+                  />
                 </TouchableOpacity>
               )}
               <View style={{ marginTop: 6 }}>
@@ -1863,27 +1853,17 @@ export default function HomeScreen() {
               height: HEADER_HEIGHT_BASE + PROMO_WAVE_HEIGHT,
             }}
           >
-            {mainBannerImageUri.toLowerCase().split("?")[0].endsWith(".svg") ? (
-              <SvgUri
-                key={`main-banner-svg-${mainBannerImageUri}`}
-                uri={mainBannerImageUri}
-                width="100%"
-                height="100%"
-                preserveAspectRatio="none"
-              />
-            ) : (
-              <Image
-                key={`main-banner-${mainBannerImageUri}`}
-                source={mainBannerSource}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                }}
-                contentFit="fill"
-                cachePolicy="memory-disk"
-                priority="high"
-              />
-            )}
+            <Image
+              key="main-banner-hardcoded-gif"
+              source={mainBannerSource}
+              style={{
+                width: "100%",
+                height: "100%",
+              }}
+              contentFit="fill"
+              cachePolicy="memory-disk"
+              priority="high"
+            />
           </View>
         )}
 

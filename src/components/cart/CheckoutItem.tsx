@@ -160,15 +160,17 @@ const CheckoutItem = ({ item, isB2B: isB2BProp, isLast }: CheckoutItemProps) => 
               alignItems: "center",
             }}
           >
-            {/* Size + Unit Price + Qty */}
+            {/* Unit Price + Qty */}
             <Text
+              numberOfLines={1}
               style={{
+                flex: 1,
+                marginRight: spacing(8),
                 fontSize: font(11.5),
                 fontFamily: "Poppins_400Regular",
                 color: colors.textSecondary,
               }}
             >
-              {item.size ? `${item.size}  ·  ` : ""}
               {isB2B ? `₹${cartMoney(unitPriceExclGst)}  ·  ` : ""}
               <Text
                 style={{
