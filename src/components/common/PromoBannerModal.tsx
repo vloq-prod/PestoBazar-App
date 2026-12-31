@@ -65,6 +65,7 @@ export const PromoBannerModal: React.FC<PromoBannerModalProps> = ({
   const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const hasAnimatedRef = useRef(false);
   const userId = useAppVisitorStore((state) => state.userId);
+  const visitorId = useAppVisitorStore((state) => state.visitorId);
 
   const { data: b2bStatusData } = useQuery({
     queryKey: ["b2b-application-status", userId],
@@ -114,15 +115,19 @@ export const PromoBannerModal: React.FC<PromoBannerModalProps> = ({
 
   const handleBannerPress = () => {
     handleClose();
-    onPressCta?.();
   };
 
   const { data } = useQuery({
-    queryKey: ["app-promotion-banner", userId],
+    queryKey: ["app-promotion-banner", userId, visitorId],
     queryFn: async () => {
       const response = await apiClient.get<AppPromotionResponse>(
         "/app-api/v1/app-promotion-banner",
-        { params: userId ? { user_id: userId } : undefined }
+        {
+          params: {
+            ...(userId ? { user_id: userId } : {}),
+            ...(visitorId ? { visitor_id: visitorId } : {}),
+          },
+        }
       );
       return response.data;
     },

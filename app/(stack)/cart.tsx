@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../src/lib/apiClient";
 import {
@@ -50,7 +50,7 @@ import { useIsFocused } from "@react-navigation/native";
 import CartItemSkeleton from "../../src/skeleton/CartItemSkeleton";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
-import { useRemovePromoCode } from "../../src/hooks/prompoCouponHooks";
+import { useApplyPromoCode, useRemovePromoCode } from "../../src/hooks/prompoCouponHooks";
 import { useToast } from "../../src/context/ToastContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCartStore } from "../../src/store/cartStore";
@@ -258,6 +258,34 @@ export default function CartScreen() {
     cartOffer?.promo_coupon_used !== true &&
     isWithinPromoSchedule &&
     cartOfferDiscount > 0;
+
+  const { mutate: applyPromoCode } = useApplyPromoCode();
+  const hasAutoAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      showCartOffer &&
+      cartOffer?.coupon_code &&
+      cartTotal?.cart_id &&
+      !appliedPromo?.promo_code &&
+      !hasAutoAppliedRef.current
+    ) {
+      hasAutoAppliedRef.current = true;
+      applyPromoCode(
+        {
+          cart_id: cartTotal.cart_id,
+          promo_code: cartOffer.coupon_code,
+          user_id: userId || "",
+          visitor_id: visitorId || "",
+        },
+        {
+          onError: () => {
+            hasAutoAppliedRef.current = false;
+          },
+        }
+      );
+    }
+  }, [showCartOffer, cartOffer?.coupon_code, cartTotal?.cart_id, appliedPromo?.promo_code, userId, visitorId, applyPromoCode]);
 
   const b2bDiscountAmount = parseFloat(
     String(orderSummary?.b2b_discount ?? b2bCartDiscount?.discount_amount ?? 0),
